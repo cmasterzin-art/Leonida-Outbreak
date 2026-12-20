@@ -1,43 +1,52 @@
-# Leonida Outbreak
+# Leonida Outbreak • 1.0.0
 
-**Alpha 0.1.0 • GTA VI 1.0.2.1 • Windows x64 • Vodka • VISE 0.9.1**
+**Pré-lançamento para validação no jogo** · Windows x64 · GTA VI 1.0.2.1 · Vodka · VISE 0.9.1
 
-Extensão de sobrevivência para o modo história offline, baseada no [Leonida Zombie 1.1.0 de RavnVarg](https://github.com/MrInvidioso/Leonida-Zombie/tree/8332120a95ce2c3db37c70cb5584acac9b412f71). A proposta de comunidades e defesa vem do [Simple Zombies de sollaholla](https://www.gta5-mods.com/scripts/simple-zombies). Sem testes dentro do jogo. Use um save separado, fora de missões. Não use online.
+Campanha de sobrevivência offline construída sobre [Leonida Zombie 1.1.0 de RavnVarg](https://github.com/MrInvidioso/Leonida-Zombie/tree/8332120a95ce2c3db37c70cb5584acac9b412f71). A proposta de comunidades e defesa foi inspirada pelo [Simple Zombies de sollaholla](https://www.gta5-mods.com/scripts/simple-zombies).
 
-## Primeira partida
+A versão inclui sistemas experimentais e eventos simulados. [Consulte o escopo de cada etapa](ROADMAP.md) e o [roteiro de testes](TESTES.md). Use um save separado, fora de missões. A desativação não consegue devolver todos os pedestres removidos nem desfazer alterações já gravadas pelo jogo. Não use online.
 
-1. Abra o Vodka pelo launcher habitual e carregue o modo história. Espere até ter controle do personagem em mundo aberto.
-2. Aperte **F4 → Extensions & Custom Menus → Leonida Outbreak → Ativar Outbreak**. O atalho alternativo é **Alt + Z**. Se o overlay da NVIDIA interceptar a combinação, use o F4.
-3. Verifique se o painel mostra infecção, sangramento, peso e ruído. O limite inicial é de dez infectados controlados. A população aparece gradualmente e depende do local e do carregamento dos modelos.
-4. Para um teste rápido, escolha **Teste: suprimentos iniciais** no menu. É opcional e só pode ser usado uma vez por campanha. Dá 15 sucatas, 6 provisões e tenta colocar alimentos, munição, curativos e água na mochila ou no armário.
-5. Entre em um imóvel acessível e registre o abrigo. Selecione **Ofício** e **Recrutar**. O grupo consome provisões. Use **Ordem** para seguir ou defender. A ordem de armar consome uma caixa de munição.
-6. Saia do imóvel e fique a menos de 65 m do abrigo. Escolha o projeto e mande construir. A peça fica a 2,8 m à frente. Aproxime-se a até 5 m para usar ou desmontar. As estruturas precisam ser desmontadas antes de mudar o abrigo.
-7. Experimente os eventos de horda, apagão, ataque ao abrigo e saqueadores separadamente. Desligue no F4 antes de trocar de personagem, carregar um save ou iniciar uma missão.
+## Primeira sessão
 
-| Tecla | Ação |
+1. Carregue o modo história e espere ter o controle do personagem em uma rua.
+2. Use **F4 → Extensions & Custom Menus → Leonida Outbreak**. Com o mod desligado, selecione o modo antes de ativar. O padrão é **Survival**, para preservar a experiência da alpha. Para acompanhar o colapso da cidade desde o começo, escolha **Outbreak** em uma campanha nova.
+3. Ative o mod e feche o F4. Pressione **Alt + K** para abrir a central. Setas esquerda e direita mudam de página. Setas para cima e para baixo selecionam a linha. Enter executa uma ação e Backspace fecha. O mundo continua em movimento.
+4. Para testar rapidamente, use **F4 → Teste de suprimentos iniciais**. O kit opcional dá 15 sucatas e 6 provisões, além dos itens que couberem. O diagnóstico oferece suprimentos adicionais.
+5. Registre um abrigo dentro de um imóvel pelo F4. Escolha um ofício e recrute com um alimento na mochila. Na central, escolha um morador, selecione a ordem e confirme em **Aplicar ordem**. A ordem Explorar usa o setor selecionado em Diplomacia.
+6. Saia do imóvel e permaneça a até 65 m da base. Em Construção, ligue a prévia, ajuste o ângulo e a altura e confirme. Use ou desmonte a peça a até 5 m. Uma grade verde verifica os critérios do mod, mas não garante espaço livre no cenário.
+7. Antes de trocar de personagem, iniciar uma missão, carregar outro save ou atualizar, feche a mochila, desligue o mod e aguarde a gravação.
+
+| Atalho | Função |
 | --- | --- |
-| F4 | Menu do VISE e ações do Outbreak |
-| Alt + Z | Ativar ou desligar |
-| Alt + I | Mochila |
-| Alt + J | Mostrar ou ocultar HUD |
+| F4 | Menu VISE, configuração de início, abrigo, cachorro e ordens coletivas |
+| Alt + Z | Ativar ou desligar. Se conflitar com outro overlay, use F4 |
+| Alt + K | Central de campanha com 11 páginas |
+| Alt + I / Alt + J | Mochila / visibilidade do HUD |
 | E | Interagir ou saquear |
-| Q / E | Trocar de painel na mochila e acessar crafting |
+| Q / E | Trocar de painel na mochila e acessar a bancada |
 | Enter / R / U | Pegar ou colocar, girar, usar |
-| Delete / Backspace | Descartar item ou fechar mochila |
+| Delete / Backspace | Descartar ou fechar a mochila |
 
-A extensão usa português e preserva os textos originais em inglês ou italiano na mochila, missões e parte das opções. O botão de reset confirmado duas vezes também zera o progresso da comunidade.
+## Escolha de modo
 
-## Sistemas
-
-| Fase | Implementação |
+| Modo | Regra |
 | --- | --- |
-| 0 | Instalação sobre VISE, limite de fonte de 512 KiB, armazenamento de 256 KiB e amostras locais de frequência dos ticks |
-| 1 | Modelos de arcade e pedestres controlados pela base, perseguição, combate e ruído. O Outbreak acrescenta reforços, dormentes, infectados lentos e limite configurável de 6 a 30 |
-| 2 | Mochila, loot, bancada, fome, sede e fadiga originais. Peso aumenta o desgaste. Bandagens estancam sangramento, medicamentos reduzem infecção e kits tratam ambos. Pesca na água e coleta de jacaré abatido |
-| 3 | Supressão de trânsito e polícia, carros abandonados, combustível, apagões, tempestades, hordas e cinco grupos virtuais em movimento. Tiros, movimento e explosões afetam o alerta |
-| 4 | Até seis moradores, trabalhos, moral, confiança, experiência, morte permanente, saqueadores, caravanas, comércio, construção e cercos |
+| Outbreak | Mantém parte do trânsito e dos civis nos primeiros sete dias. A supressão policial entra na fase seguinte |
+| Survival | Cidade em colapso desde o início e progressão normal |
+| Hardcore | Mais dano, fome, sede e escassez. Morrer encerra a campanha. Depois de iniciado, exige reset para sair |
+| 28 Days | Infectados novos são corredores |
+| The Walking Dead | Infectados novos lentos |
+| Last Stand | Defenda o abrigo em ondas crescentes. Registre um abrigo e fique na área segura |
+| Extraction | Passe por três pontos de rádio. Chegar ao último encerra a campanha |
+| Sandbox | Ajuste recursos, população, necessidades, velocidade do calendário e cercos automáticos |
 
-O médico trata ferimentos em repouso. O mecânico gera sucata. O engenheiro economiza uma sucata por peça. Caçadores e agricultores geram provisões. Soldados reduzem a pressão dos ataques. Cada barraca abre uma vaga adicional, até duas. O turno de produção e alimentação dura três minutos de simulação. O dia do painel dura vinte minutos de simulação.
+Um dia de campanha dura 20 minutos de simulação no ritmo padrão. Trocar de modo mantém dias, comunidade e recursos, mas pode cancelar o evento ou rota em curso. **Recomeçar** no F4 requer duas confirmações e apaga o progresso do mod. Faça uma cópia primeiro.
+
+## Persistência e reversão
+
+O VISE salva em `scripts/.data/leonida_outbreak.json`. O arquivo é compartilhado pelas partidas que usam essa instalação. A migração lê a chave da alpha e inicializa os novos campos. O mod salva periodicamente, após ações e ao desligar. A gravação é adiada enquanto um item está sendo movido. O diagnóstico registra ticks no arquivo `vise.log` do Vodka.
+
+O instalador copia a versão anterior, o INI e o JSON existente para `outbreak-backup/before-1.0.0-<hash>` quando substitui um script diferente. Para reverter, feche o jogo, preserve o JSON atual em outro local e restaure o script e o INI desse backup. Restaure também o JSON anterior se houver. O atlas e os sons continuam os mesmos da alpha. Para desativar permanentemente, mova o script e a pasta de recursos do Outbreak para fora de scripts. O VISE permanece instalado.
 
 ## Montagem reproduzível
 
@@ -63,9 +72,3 @@ python ../VISE/scripts/vise-manage.py doctor --target "$HOME\Downloads\vodka-win
 ```
 
 Os testes exercitam o script combinado com entidades simuladas e armazenamento em memória. O diagnóstico pode sinalizar vise.ini modificado porque o montador aumenta dois limites. O arquivo original fica em `outbreak-backup/vise.ini`.
-
-## Dados e remoção
-
-O progresso do mod usa `scripts/.data/leonida_outbreak.json` pelo VISE. A base salva periodicamente e ao desligar. Faça uma cópia antes de redefinir a campanha. Para desativar de forma permanente, desligue o modo, feche o jogo e mova `scripts/leonida_outbreak.luau` e a pasta `scripts/leonida_outbreak` para fora de scripts. O VISE permanece instalado. Restaure o INI do backup somente se não tiver ajustes posteriores.
-
-Veja o [roteiro de validação](TESTES.md) para os limites da alpha e os dados úteis ao diagnosticar erros.

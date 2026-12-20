@@ -1,0 +1,350 @@
+local types = { "stalker", "bloater", "hunter", "swimmer", "burner", "husk", "sleeper", "alpha" }
+local body = { "cabeca", "tronco", "braco", "perna" }
+local function hurt(me, fraction)
+    if S.max_health > 0 and not S.was_dead then
+        S.health = math.max(hp_floor(), S.health - (S.max_health - hp_floor()) * fraction)
+        set_health(me, S.health)
+    end
+end
+function O.variant()
+    local v = D.campaign
+    if R.forced then
+        local k = R.forced
+        R.forced = nil
+        return k
+    end
+    if v.mode == 4 then
+        return "runner"
+    end
+    if v.mode == 5 then
+        return "normal"
+    end
+    if R.swimming and rand() < 0.6 then
+        return "swimmer"
+    end
+    if rand() < 0.12 + v.stage * 0.035 then
+        return types[rand_int(1, #types)]
+    end
+    return nil
+end
+function O.speed(k)
+    if k == "hunter" or k == "swimmer" or k == "alpha" then
+        return 1, 3
+    end
+    if k == "husk" or k == "bloater" then
+        return 0.4, 1
+    end
+    if k == "stalker" then
+        return 0.68, 2
+    end
+    if D.campaign.mode == 5 then
+        return 0.43, 1
+    end
+    return nil, nil
+end
+function O.infected(h, z)
+    if z.kind == "husk" then
+        local _, hp = call("ENTITY::GET_ENTITY_MAX_HEALTH", "h->i32", h)
+        if type(hp) == "number" and hp > 0 then
+            z.oldMax = hp
+            call("ENTITY::SET_ENTITY_MAX_HEALTH", "h,i32->", h, hp * 3)
+            set_health(h, hp * 3)
+        end
+    end
+    z.watch = S.clock + rand() * 0.6
+end
+function O.corpse(h, z)
+    local q = point(h)
+    if not q then
+        return
+    end
+    R.scent = q
+    R.scentEnd = S.clock + 24
+    if z.kind == "bloater" then
+        q.untilTime = D.time + 45
+        D.campaign.gas = q
+        record("Nuvem contaminada. Afaste-se 9 m")
+    end
+    if z.heir then
+        local f = D.campaign.fallen[z.heir]
+        if f then
+            f.cleared = true
+            record("Mochila liberada. Recupere na central")
+        end
+        R.revenant = nil
+    end
+end
+local function search(h, q)
+    call("TASK::CLEAR_PED_TASKS", "h,b->", h, true)
+    ai("lure", "TASK::TASK_WANDER_IN_AREA", "h,v3,f32,f32,f32,b->", h, q.x, q.y, q.z, 3, 1, 2, false)
+end
+function O.track(h, z, me, d, x, y, height, mx, my, mz)
+    local k = z.kind
+    if S.clock < (z.watch or 0) then
+        return z.sleeping == true
+    end
+    z.watch = S.clock + (if d > 40 then 1.5 elseif d > 15 then 0.7 else 0.35)
+    local _, los = call("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,b,b->b", h, me, true, false)
+    local vision = if S.night then C.SIGHT_NIGHT else C.SIGHT
+    if D.bleed > 0 then
+        vision += 8
+    end
+    if R.light then
+        vision += 18
+    end
+    if k == "stalker" then
+        vision = 35
+        if not z.aware and d > 7 and d < vision and los and not z.lured_until then
+            if S.clock > (z.creep or 0) then
+                z.creep = S.clock + 3
+                call(
+                    "TASK::TASK_GO_STRAIGHT_TO_COORD_RELATIVE_TO_ENTITY",
+                    "h,h,v3,f32,i32,i32->",
+                    h,
+                    me,
+                    0,
+                    -4,
+                    0,
+                    1.0,
+                    2800,
+                    0
+                )
+            end
+            return true
+        end
+    end
+    if k == "dormant" or k == "sleeper" then
+        vision = 4
+    end
+    if D.campaign.season == 8 then
+        vision *= 0.65
+    end
+    z.sees = (los ~= false and d <= vision) or (k == "swimmer" and R.swimming and d < 55)
+    if z.sees or d <= 4 then
+        z.last = { x = mx, y = my, z = mz }
+        z.seenAt = S.clock
+    end
+    if k == "swimmer" and R.swimming and not z.aware then
+        X.become_aware(h, z, me)
+    end
+    if k == "sleeper" and not z.aware then
+        if not z.asleep then
+            call("TASK::CLEAR_PED_TASKS", "h,b->", h, true)
+            z.asleep = true
+        end
+        z.sleeping = d > 4
+        if z.sleeping then
+            return true
+        end
+    else
+        z.sleeping = false
+    end
+    if
+        not z.aware
+        and not z.sees
+        and R.scent
+        and R.scentEnd > S.clock
+        and z.sniff ~= R.scentEnd
+        and near(R.scent, { x = x, y = y, z = height }) < 24
+    then
+        z.sniff = R.scentEnd
+        search(h, R.scent)
+    end
+    if z.aware then
+        z.seenAt = z.seenAt or S.clock
+        if
+            not z.siege
+            and not z.quest
+            and d > 12
+            and S.clock - z.seenAt > (if k == "hunter" then 28 else 7)
+        then
+            z.aware, z.seenAt = false, nil
+            search(h, z.last or { x = mx, y = my, z = mz })
+            return true
+        end
+        if k == "alpha" and S.clock > (z.howl or 0) then
+            z.howl = S.clock + 12
+            X.make_noise(x, y, height, 75, me)
+        elseif k == "burner" and d < 2.5 and S.clock > (z.scorch or 0) then
+            z.scorch = S.clock + 2
+            hurt(me, 0.022)
+            R.burn = S.clock + 4
+        end
+        if R.car and d < 7 and S.clock > (z.hitCar or 0) then
+            z.hitCar = S.clock + 4
+            R.car.armor = math.max(0, R.car.armor - 1)
+            if R.car.armor == 0 then
+                R.car.body = math.max(0, R.car.body - 2)
+            end
+            local angle = rand() * 6.28
+            call(
+                "TASK::TASK_GO_STRAIGHT_TO_COORD_RELATIVE_TO_ENTITY",
+                "h,h,v3,f32,i32,i32->",
+                h,
+                me,
+                2 * math.cos(angle),
+                2 * math.sin(angle),
+                0,
+                2,
+                2500,
+                0
+            )
+        end
+        if S.safe and X.safe_dist(x, y) < 70 then
+            for _, b in D.builds do
+                if
+                    not b.open
+                    and (b.kind == "barricada" or b.kind == "portao" or b.kind == "cerca" or b.kind == "muro")
+                    and near(b, { x = x, y = y, z = height }) < 2.5
+                    and S.clock > (z.bash or 0)
+                then
+                    z.bash = S.clock + 3
+                    b.hp = math.max(0, b.hp - 1)
+                    if b.hp == 0 then
+                        clearProp(b)
+                    end
+                    break
+                end
+            end
+        end
+    end
+    return false
+end
+function O.wound()
+    local v = D.campaign
+    local region = body[rand_int(1, 4)]
+    local me = player_ped()
+    if me then
+        local buf = buffer.create(8)
+        local _, got = call("PED::GET_PED_LAST_DAMAGE_BONE", "h,buf->b", me, buf)
+        if got == true then
+            for i, bone in { "SKEL_Head", "SKEL_Spine2", "SKEL_R_Forearm", "SKEL_L_Calf" } do
+                local _, idx = call("ENTITY::GET_ENTITY_BONE_INDEX_BY_NAME", "h,str->i32", me, bone)
+                if idx and idx >= 0 and idx == buffer.readi32(buf, 0) then
+                    region = body[i]
+                    break
+                end
+            end
+        end
+    end
+    local wound = if rand() < 0.35 then "mordida" else "arranhao"
+    v.wounds[region] = wound
+    if region == "perna" and rand() < 0.42 then
+        v.fracture = true
+    end
+    if rand() < (if wound == "mordida" then 0.68 else 0.12) then
+        D.infection = math.min(100, D.infection + 15)
+    end
+    record(region .. " / " .. wound)
+end
+function O.cure(id)
+    local v = D.campaign
+    if id == "kit" then
+        v.wounds = {}
+        v.fracture = false
+    elseif id == "medicine" then
+        v.pain = D.time + 90
+    elseif id == "bende" then
+        for part, w in v.wounds do
+            if w == "arranhao" then
+                v.wounds[part] = nil
+            end
+        end
+    end
+end
+local function medicine(me, p, dt)
+    local v = D.campaign
+    local gas = v.gas
+    if gas and gas.untilTime > D.time and near(gas, p) < 9 then
+        D.infection = math.min(100, D.infection + dt * 1.2)
+    end
+    if (v.pain or 0) < D.time then
+        if v.fracture then
+            S.fatigue = math.min(100, S.fatigue + dt * 0.14)
+        end
+        if D.infection >= 35 then
+            S.thirst = math.max(0, S.thirst - dt * 0.12)
+        end
+        if D.infection >= 70 then
+            S.fatigue = math.min(100, S.fatigue + dt * 0.2)
+        end
+    end
+    if D.infection >= 100 and S.max_health > 0 then
+        set_health(me, 0)
+    end
+    local _, beam = call("WEAPON::IS_FLASH_LIGHT_ON", "h->b", me)
+    local _, wet = call("PED::IS_PED_SWIMMING", "h->b", me)
+    R.swimming = wet == true
+    R.light = beam == true
+    local h = vehicle_of(me)
+    if h then
+        local ok, lights = call("VEHICLE::_GET_HEADLIGHT_STATE", "h->u32", h)
+        R.light = R.light or (if ok and type(lights) == "number" then lights > 0 else S.night)
+    end
+    R.lastPos = p
+end
+function O.succession(me)
+    local v = D.campaign
+    local p = R.lastPos or point(me)
+    if p then
+        local f = table.clone(p)
+        f.items = S.bag.items
+        f.name = v.avatar or "Sobrevivente"
+        f.day = D.day
+        table.insert(v.fallen, f)
+        if #v.fallen > 6 then
+            table.remove(v.fallen, 1)
+        end
+    end
+    v.wounds, v.fracture = {}, false
+    if v.mode == 3 then
+        v.ended = true
+        S.want_on = false
+        record("Hardcore encerrado. Reinicie no F4")
+    elseif #D.members > 0 then
+        local idx = math.clamp(R.selected, 1, #D.members)
+        local m = table.remove(D.members, idx)
+        removeActor(R.actors[m])
+        R.actors[m] = nil
+        v.avatar = m.name
+        v.career = m.role
+        R.successor = true
+        record("Sucessao: " .. m.name .. " / " .. m.role)
+    end
+    R.revenant = nil
+end
+function O.inherit()
+    if R.successor then
+        R.successor = false
+        give("snack")
+        give(if D.campaign.career == "medico" then "kit" else "bende")
+    end
+end
+local function remnants(p)
+    local list = D.campaign.fallen
+    for i = #list, 1, -1 do
+        local f = list[i]
+        if not f.cleared and near(f, p) < 50 then
+            if R.revenant and valid(R.revenant) and S.zombies[R.revenant] then
+                break
+            end
+            local found = nil
+            for h, z in S.zombies do
+                local q = point(h)
+                if not z.dead_t and not z.heir and q and near(q, f) < 35 then
+                    found = h
+                    break
+                end
+            end
+            if found then
+                R.revenant = found
+                S.zombies[found].heir = i
+                X.become_aware(found, S.zombies[found], player_ped())
+                record("Infectado com os pertences de " .. f.name)
+            elseif near(f, p) < 4 and D.day > f.day then
+                f.cleared = true
+            end
+            break
+        end
+    end
+end

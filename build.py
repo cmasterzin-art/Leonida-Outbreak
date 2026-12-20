@@ -1,5 +1,6 @@
 """Materialize an Outbreak installation locally. Do not publish generated files."""
 from pathlib import Path
+from integrate import integrate
 import argparse, hashlib, io, json, re, shutil, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +37,7 @@ def compose(source):
     replace(194,'6, 12','6, 10, 12')
     replace(5819,'6 / 12','6 / 10 / 12')
     replace(1064,'40, cap','C.MAX_ZOMBIES, cap')
-    after(1448,'    if X.out then X.out.save() end')
+    after(1448,'    if S.held then return end\n    if X.out then X.out.save() end')
     after(1584,'    if r>0.94 then return "dormant" elseif r>0.87 then return "crawler" end')
     after(1603,'    if kind=="crawler" then return 0.29, 1.0 end')
     replace(1682,'call("TASK::TASK_WANDER_STANDARD"', 'if kind=="dormant" then return end\n        call("TASK::TASK_WANDER_STANDARD"')
@@ -55,7 +56,7 @@ def compose(source):
     after(3371,'        X.out.treat(id)')
     replace(4369,'return S.resting','return X.out.bench() or S.resting')
     after(5777,'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
-                          ['survival','world','construction','community','menu']))
+                          ['survival','world','construction','community','storage','campaign','infection','settlement','events','transport','console','menu']))
     for n in [5792,5793,5797,5798]:
         s[n-1]=''
     after(5801,'    X.out.labels(page)')
@@ -82,8 +83,9 @@ def compose(source):
         end""")
     after(2800,'    S.outFault=false')
     after(6834,'    X.out.hud(Draw,txt)')
+    integrate(s,after,replace)
     result='\n'.join(s).replace('leonida_zombie',NAME).replace('Leonida Zombie','Leonida Outbreak')
-    result='-- Leonida Outbreak | based on Leonida Zombie v1.1.0 by RavnVarg\n'+result
+    result='-- Leonida Outbreak 1.0.0 | based on Leonida Zombie v1.1.0 by RavnVarg\n'+result
     if len(result.encode())>524288:
         raise ValueError('Limite de fonte excedido')
     return result.encode()
@@ -112,7 +114,7 @@ def build(source=None, archive=None):
 def install(target, files):
     ini=target/'vise.ini'
     scripts=target/'scripts'
-    for path in [ini,target/'plugins/vise-luau.asi',target/'plugins/vise-menu.asi',scripts/'lib/ui_kit.luau']:
+    for path in [ini,target/'plugins/vise-luau.asi',target/'plugins/vise-menu.asi',scripts/'lib/ui_kit.luau',scripts/'lib/debug_draw.luau']:
         if not path.is_file():
             raise ValueError(f'Instale VISE 0.9.1 primeiro. Ausente: {path}')
     if (scripts/'leonida_zombie.luau').exists():
@@ -127,6 +129,14 @@ def install(target, files):
             cfg=cfg.replace('[luau]',f'[luau]\n{key} = {value}',1)
     backup=target/'outbreak-backup'
     backup.mkdir(exist_ok=True)
+    data=scripts/'.data'/(NAME+'.json')
+    active=scripts/(NAME+'.luau')
+    if active.exists() and active.read_bytes()!=files[NAME+'.luau']:
+        prior=backup/('before-1.0.0-'+hashlib.sha256(active.read_bytes()).hexdigest()[:12])
+        prior.mkdir(exist_ok=True)
+        for file in (data,active,ini):
+            if file.exists() and not (prior/file.name).exists():
+                shutil.copy2(file,prior/file.name)
     if not (backup/'vise.ini').exists():
         shutil.copy2(ini,backup/'vise.ini')
     ini.write_bytes(cfg.encode())

@@ -1,24 +1,28 @@
-# Roteiro da alpha 0.1.0
+# Validação manual • 1.0.0
 
-Registre o local, personagem, versão do Vodka, ação anterior e trechos de vise.log com `leonida_outbreak`. Preserve os saves originais. O mod altera entidades, clima, tráfego e comportamento de sistemas de história durante a partida. Desligar tenta reverter o estado, mas pedestres removidos e alterações já gravadas pelo jogo podem persistir.
+Use uma cópia do save de história e preserve o JSON do mod antes de alternar campanhas. Mantenha o jogo offline. Para reproduzir uma falha, registre a versão, modo, dia, local, quantidade de infectados, última ação e trecho correspondente de vise.log.
 
-| Teste | Resultado a conferir |
-| --- | --- |
-| Iniciar, esperar 30 s desligado, ativar por 30 s na mesma rua | Uma entrada de menu, HUD sem sobreposição e duas amostras no log. Os ticks por segundo medem o script. Para FPS, use o contador do jogo ou do port |
-| Correr, buzinar, disparar e entrar em um carro | Alerta, perseguição e dano a pé. Observe o custo de CPU nas hordas |
-| Receber um golpe de perto | Verificar sangramento e chance de infecção. Dano recebido com um infectado próximo pode ser atribuído a mordida por engano |
-| Tratar, saquear, fabricar, guardar no abrigo, sair e entrar | Inventário, barras e armário preservados. A morte perde a mochila conforme as regras da base |
-| Recrutar, alternar seguir e defender, armar e silenciar | Aliados não viram infectados. Conferir alvo, armas, transição entre interiores e exteriores e despawn a distância |
-| Construir cada peça, sair a mais de 95 m e voltar | Conferir chão, orientação, colisão, duplicação, remoção e consumo de sucata |
-| Ativar um cerco e uma incursão separadamente | Conferir dano nas defesas, armadilhas, perdas de moral e recompensa por saqueadores |
-| Desligar, salvar o progresso do mod, reiniciar e reativar | Confirmar HUD, recursos, posição das estruturas e moradores. Verificar retorno do tráfego, polícia e clima ao desligar |
+## Primeira sessão
 
-## Limites conhecidos
+- [ ] Carregue em uma rua com o mod desligado. Aguarde 30 s. F4 deve mostrar um único Leonida Outbreak. Escolha Outbreak antes de ativar.
+- [ ] Confira se há trânsito no primeiro dia. Ative, feche o F4 e abra Alt + K. Verifique se a central permite navegar nas 11 páginas e fechar com Backspace.
+- [ ] Em Diagnóstico, ative as ferramentas, solicite uma variante e confira o log. O pedido altera a próxima conversão ou criação disponível, sujeito ao limite. Compare 30 s com o mod ativo e inativo na mesma rua. Ticks por segundo não medem o FPS da GPU.
+- [ ] Teste a perseguição ao dobrar uma esquina, a reação a disparos e faróis, o sangramento e o uso de uma bandagem. Tente fabricar e guardar itens.
+- [ ] Registre o abrigo em um interior. Recrute com um lanche, teste escolta, defesa e uma expedição de 90 s. Verifique se aliados não são convertidos por engano.
+- [ ] Posicione uma barricada. Verifique chão, orientação, colisão e custo. Saia a mais de 95 m e retorne. Confira se não há duplicação. Se houver falha visual, aguarde o fim da criação antes de desmontar.
+- [ ] Ative um cerco e confira o efeito de dano, reparo e melhoria. Ligue gerador ou painel e observe a iluminação da base.
+- [ ] Teste saque, coleta de gasolina, blindagem e reparo com um veículo descartável. Repita com um barco para verificar carga e descanso móvel.
+- [ ] Saqueie uma loja e marque o endereço. Feche a mochila, salve na central, desligue e reinicie. Confira recursos, ferimentos, comunidade, estruturas e os itens restantes da loja.
+- [ ] Desligue e confira trânsito, clima, polícia, HUD e limpeza de objetos. Se houver instabilidade, reduza o limite para seis.
 
-- A base anuncia VISE 0.5.2. Esta integração usa 0.9.1. O compilador e o catálogo de natives verificam nomes e parte das assinaturas. Comportamento ao vivo e compatibilidade com a instalação específica do Vodka ainda precisam de teste.
-- O infectado lento usa velocidade reduzida. A animação de rastejar com lesão nas pernas não foi implementada. O dormente espera em pé. O blindado da base faz o papel de bruto.
-- Os cinco grupos virtuais disparam eventos na aproximação. Não existe uma população individual persistente para o mapa inteiro. A distância audível só afeta as entidades carregadas e o nível de alerta. Não há detector separado para vidro quebrado.
-- A vigia usa um contêiner, a bancada usa um palete e a armadilha usa uma caixa. A abertura do portão alterna colisão. O gerador encerra o apagão global enquanto abastecido e perto da base. O baú compartilha o armário. Não há reconstrução da malha de navegação.
-- A fila de criação de objetos do VISE é assíncrona. Uma peça pode não aparecer ou demorar. O jogo pode deixar objetos se o modo for desligado durante uma criação. Aguarde a conclusão antes de desativar. Se a montagem visual falhar, desmonte para recuperar o custo.
-- Saqueadores são NPCs temporários. A caravana aliada é um evento de provisões. O comando de armar consome uma caixa por ordem coletiva. Não há transferência individual de armas. O peso é estimado por espaço na mochila. A deterioração afeta lanches. A pesca é uma tentativa cronometrada.
-- Ajuste o limite para seis se houver travamentos. Em caso de falha no carregamento confira o perfil 1.0.2.1, vise-luau.asi, vise-menu.asi, o tamanho máximo do script e o primeiro erro no log.
+## Em campanhas de teste separadas
+
+- [ ] Avance os dias em Diagnóstico e confira cada transição. O avanço muda o calendário e os prazos, sem executar retroativamente todos os eventos dos dias pulados.
+- [ ] Em Diplomacia, marque um setor, visite ou use o centro de comando. Faça doações, obtenha aliança e peça ajuda. Confira preços e estoque.
+- [ ] Em Eventos, teste cada ocorrência separadamente. Hospital exige três eliminações na área. Em ataque ao abrigo espere o fim do cerco. No mapa, amarelo marca o objetivo, verde o jogador e vermelho as hordas.
+- [ ] Teste morte com sucessor, recuperação de mochila, três pontos de Extraction e o encerramento permanente de Hardcore. O reset pelo F4 apaga o progresso.
+- [ ] Em sessão longa, confira o crescimento do JSON, o desempenho e o log. Procure falhas de carregamento, de gravação ou mensagens de Outbreak pausado.
+
+## O que já foi exercitado fora do jogo
+
+Compilação do script montado, validação estrita contra o perfil 1.0.2.1 do VISE, testes com entidades simuladas, controles, navegação em 11 telas, 18 plantas, 8 modos, 7 fases, 13 disparos de eventos, cenários de cerco, inventários de 500 locais e 35 veículos em memória, migração, callbacks, sucessão e extração. Os testes usam funções substitutas para o motor gráfico, a persistência e as chamadas nativas. Não comprovam o comportamento do port.

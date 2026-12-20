@@ -1,0 +1,35 @@
+209 - ABRIGO SOB ATAQUE
+210 - HORDA %d:%02d|- horda a caminho|- noite|- ouviram voce|(%dx%d)|(tem %d de %d)|(tem %d)|(fora da mochila e do armario)|animal|ha um ninho. Limpe a area e volte. Ofereco
+220 e os itens sao seus.|esta cercado em|minutos|minutos e eu te dou|minutos para o resgate|partiu|nao resistiu|nao esperou e partiu|pela recompensa|te procura (veja o mapa)
+230 te procura em|humano|%d infectados%s|%dh %02dm|%dm %02ds|%s custa $%d. Faltam recursos. Exige %d macos, voce tem %d|%s a %d m|%s deu enjoo (vida -%d%%)|+%d disparos|+%d disparos na arma atual
+240 , %d itens sem espaco|, rapido. Entregue em ate|. Combinado?|. Em troca ofereco|. Nada util|. Tentando sem texto|A comprar|A criar  B mochila  LB/RB paineis|A guardar|A pegar ou colocar
+250 ABRA O PORTA-MALAS|ARMARIO DO ABRIGO|Aceitar|Agua|Agua suja|Adotar cachorro proximo|Em|A escuridao atrai mais deles...|Alcool|Alcool antisseptico
+260 Alt+Z para ligar ou desligar.|Analgesicos|Sobrevivencia, mochila e ajustes|Abrir porta-malas|Armario do abrigo|Estao vindo. Todos eles.|Ferramentas|Veiculo abandonado com %d%% de combustivel|Carro registrado. Deposito 8x6 permanente.|Veiculo reparado
+270 Aproxime-se do veiculo para reparar|Aproxime-se para abastecer|Pressione duas vezes para apagar mochila, comunidade, depositos e recorde.|B fechar|COMBUSTIVEL|APAGAO EM TODA A CIDADE|Porta-malas|Banco|Bancada|Bar
+280 Bandagens|Energetico|Refrigerante|Alt+I mochila  Enter pegar  R girar  U usar|Mochila cheia. Guardado no armario|No armario do abrigo|Sem espaco. Use setas e Enter|Bolsa|Bolsa grande 8x5|Garrafa de agua
+290 Descartado|CAO|CAO (longe)|NEGOCIAR|CORRA OU LUTE|NINHO ELIMINADO|Cao adotado! Ative o mod para ele te seguir.|Voce conseguiu|Voce conseguiu! Entregue|Chame o cachorro para alimenta-lo
+300 Fechar|Feche o menu para ler.|Compra de %s por $%d|Com o mod desligado, aproxime-se a 6 m de um cachorro. Ele segue e defende voce. A morte e permanente.|Entregar|Ninho em %s com %d/%d infectados|Criado %s%s|Racao canina|Racao|Compre com A
+310 Registre dentro de um imovel. Armario 10x6 e descanso quando seguro. Cercos podem invadir o perimetro.|Posto|A noite os infectados ficam atentos|A noite ha mais corredores e eles ouvem de longe|Abaixe a arma. Preciso de|Energia|Isca|A isca atrai infectados por %d segundos. Saia daqui!|Isca sonora|Saia do abrigo para chamar a horda
+320 FOME|Obrigado. Tome cuidado.|Troque de personagem com o mod desligado.|Voce ja tem uma mochila assim|Cao liberado|Recebeu|Sentiram seu cheiro|Use dinheiro no comerciante|O NINHO|SEU CAO MORREU
+330 MISSAO CONCLUIDA|A bancada fica no abrigo|Abra a bancada no abrigo ou pelo armario|Cao ferido. De racao|O cachorro esta bem|Cao alimentado. Vida %d%%|O cachorro esta longe|O cachorro nao chegou. Tente outro.|O cachorro deixa o grupo.|Ninho em %s. Voce eliminou %d de %d.
+340 Ninho marcado no mapa|Loja fechada. Isso nao vai te curar|Entre em uma casa, loja ou garagem|Remove o abrigo do mapa e preserva o armario.|Tanque cheio|Seu porta-malas|Abra o porta-malas ou RB + baixo|Missao aceita. Prazo|Missao aceita. Encontro aqui|Kit
+350 Kit medico|Kit de reparo|A HORDA CHEGOU|Fim do ataque. Estao recuando|Voce conseguiu! Aqui esta|A horda chegou ao abrigo|A horda acabou|A horda te seguiu! Defenda o abrigo!|LB/RB bancada|LB/RB paineis
+360 GRATIS|A energia voltou por enquanto|Carro registrado (alterar)|A rua se enche de sombras|Mochila %s %dx%d|Liberar cachorro|Esqueca.|Lata de refrigerante|Ative as hordas primeiro|Bombas desligadas. Use galoes
+370 Os gritos se aproximam|Leitor por 60 s. Mire no objeto|Leitor desligado|Ouviram seu disparo. Vem mais por ai|OUTBREAK ATIVO - Alt+I mochila|Racao|Maco de dinheiro ($500)|Preciso de %s (voce tem %d).|Comerciante|Comerciante a %d m
+380 Comerciante sobrevivente|Preciso de|Alvo %s %s|Modo de sobrevivencia|Outbreak reativado|Outbreak desligado|Ativo (desligar)|Inativo (ligar)|Ver controles|Municao
+390 Use caixas de municao da mochila|NAO SE DEIXE CERCAR|Fita|Fita adesiva|Loja|%d %s na mochila. Sem lugar para %d|Na mochila|Nenhum animal a 6 m|Sem perfil salvo|Sem energia. Use galoes
+400 Nao|Mochila cheia. Sem lugar para|Sem lugar para|Gire ou mova o item|Libere espaco e volte. Vou reservar|Sem cachorro|Adote pelo F4 com o mod desligado|Sem abrigo|Quantidade insuficiente|Agora nao
+410 Descanso bloqueado por %d infectados|Interior nao detectado|Modelo do carro indisponivel|Animal desconhecido|Reparo indisponivel|Voce tem companhia|Cao adotado. Ative o mod|Agora voce tem|Horda repelida|FALAR COM
+420 REVISTAR|PRECO $%d (%d macos, voce tem %d)|Fale com|Pedestres|Pedestres %d%%|Achei que morreria aqui. Aceite isto|Pilulas|Polvora|Polvora|Leve %s a %s (%d/%d)
+430 Espaco|Pegar|Prepare-se para a horda|Pegou %d itens|Pegou %d itens, %d sem espaco|Ative o Outbreak primeiro|Perfil criminal restaurado|Perfil criminal limpo|ALGUEM PEDE SOCORRO|Movimento no horizonte
+440 Densidade de pedestres de 10 a 100 por cento.|Combustivel indisponivel|DESCANSO|Racao militar|Registrar abrigo|Registrar dentro de um imovel|Registrar carro|Registrar carro e deposito|Resista por|Reativar ao iniciar
+450 Reativar ao iniciar|Recomecar|Recomecar e apagar progresso|Abastecido de %d%% para %d%%|Abrigo|Abrigo criado. Armario 10x6 e descanso|Abrigo removido. Armario preservado|Abrigo com %d infectados perto|Abrigo registrado (mover)|Descansando no abrigo
+460 Zona segura|Sucata|Sucata de metal|SAQUEAR|SEDE|Confirma apagar? Pressione novamente|ELES CHEGARAM|Entre no carro para registrar|Salve %s com %d/%d infectados - %d:%02d|Trocar
+470 Lata|Caixa de municao|Enlatado|Saia do veiculo para abrir a mochila|Retoma ao carregar. A mochila e os depositos ficam salvos.|Dentro do carro, registre o porta-malas 8x6 permanente.|Marcado no mapa. Prazo|Sem combustivel. Use um galao|Voce sobreviveu|Muito cansado. Durma no abrigo
+480 Exaustao extrema|Cansaco reduz resistencia|Selecione uma arma de fogo|Muitos passos se aproximam|Material de fabricacao. Q/E na mochila|Recomecando|Silencio por enquanto|Lanche|Ainda estao aqui! Elimine-os!|Sobreviveu %s (recorde %s). Perdeu a mochila.
+490 Desligue o mod e aproxime-se de um cachorro|Suja|Trapos|Ensopado|Ensopado quente|SEGUIRAM VOCE|AGUENTE FIRME|TARDE DEMAIS|Galao|Galao de gasolina
+500 Galao vazio|Bolsos|Vou trazer|Ele te protegeu ate o fim|Encontraram o abrigo!|Falta|A horda se dispersa|Voce descansou|Remover abrigo|Volte para
+510 Mochila cheia. Ha itens nos corpos|Encontrou nos corpos|Tarde demais|SOBREVIVENTE|Elimine todos|Comerciante em %s (mapa)|Um morto esta se levantando|Sobrevivente marcado no mapa. Fale com E|Um gritador chamou reforcos!|A horda sentiu seu cheiro
+520 Uma horda te viu|Usou|VIDA|View descartar|Delete descartar  Q/E paineis  Backspace fechar  E saquear|Vazio|X pegar tudo|X girar|Y perto do cao recupera %d%%|Y equipar mochila
+530 Y usar|Y perto do carro +%d%%|Y perto do carro repara|Y armario|Y atrai infectados por 30 s|Mochila|Mochila 6x4|Limite de infectados|Infectados proximos|energia +%d%%
+540 fome +|usar na bancada|sim|nao|fadiga -%d|sede +|vida -%d%% (filtre na bancada)|Idioma| (itens no proximo inicio)
