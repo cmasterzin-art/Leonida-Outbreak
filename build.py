@@ -150,4 +150,3 @@ if __name__=='__main__':
     args=parser.parse_args()
     result=build(args.source,args.archive)
     if args.install: install(args.install,result)
-
