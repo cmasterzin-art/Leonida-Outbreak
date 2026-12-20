@@ -1,0 +1,13 @@
+/build/
+__pycache__/
+*.pyc
+*.zip
+*.exe
+*.dll
+*.asi
+*.wav
+*.png
+*.log
+.data/
+leonida_zombie.luau
+leonida_outbreak.luau

@@ -1,0 +1,152 @@
+{
+  "atlas_icone.png": [
+    9241056,
+    254212,
+    "1a9fa5a58ccffda6c741d49d632db6cb9f3a5bf6d401eda81fce92211a8172f1"
+  ],
+  "suoni/urlo_lontano.wav": [
+    10301024,
+    275010,
+    "075033bfc0c5e72fc7262dee447a086c6f4ae2f89076c1fb86ec75491426b39f"
+  ],
+  "suoni/urlo_vicino.wav": [
+    10576064,
+    275010,
+    "47ec190109416cd29ca655653df630e6a43aa6abe451340b2b2895c89697a8ad"
+  ],
+  "suoni/verso_1_lontano.wav": [
+    8290496,
+    237040,
+    "0a276c753045a09089f649d71c6e7a6cab3a2a852a4eddfb2adcfc8b21c43ff1"
+  ],
+  "suoni/verso_1_medio.wav": [
+    8527552,
+    237040,
+    "7c595a4aadc70133f409008ac6375fcbdb257e459f23a98f7591321247f3a636"
+  ],
+  "suoni/verso_1_vicino.wav": [
+    8764608,
+    237040,
+    "93d9f53bc25f9e256a3ffba842073e326aef4cc534b036d62c3c58a7877f660e"
+  ],
+  "suoni/verso_2_lontano.wav": [
+    9495296,
+    268548,
+    "218dd40762808b9e53821956cebf0f409ac9daff2201fe4aaad81ccd97048f38"
+  ],
+  "suoni/verso_2_medio.wav": [
+    9763872,
+    268548,
+    "517673592293cfee21f3ea84f6575341478eca2f39885ba56359133000c1ba32"
+  ],
+  "suoni/verso_2_vicino.wav": [
+    10032448,
+    268548,
+    "a5b28a9240d62ef8c40dcab3fe888a6723c2d416df8f58f2253778acfb3dcac1"
+  ],
+  "suoni/verso_3_lontano.wav": [
+    6972320,
+    212286,
+    "1e7e143e05b662c43c49bee1311ae127d94fadad6c86a3ef776e6fe92e66545b"
+  ],
+  "suoni/verso_3_medio.wav": [
+    7184608,
+    212286,
+    "ca2f00bc288ae479de576f83382d2696f0f263a45f17558907cdbc0722782b3b"
+  ],
+  "suoni/verso_3_vicino.wav": [
+    7396896,
+    212286,
+    "8a9b6c6bee740346aa04fef5f6b3872cd70d8f75072ffa020a74874481f5d32d"
+  ],
+  "suoni/verso_4_lontano.wav": [
+    6370592,
+    200560,
+    "b438a48fafa7de2ef054e6854c49b716117caba21162c6c89ad3f16aac5f9b00"
+  ],
+  "suoni/verso_4_medio.wav": [
+    6571168,
+    200560,
+    "4988f94fa8ba915f7cd2e7c700f5b35266e6d779a763fef2bf0bee57f82a2bc1"
+  ],
+  "suoni/verso_4_vicino.wav": [
+    6771744,
+    200560,
+    "5b7e25fb784d7c0812870bd9016f8f4ccc632b4bbb580f86260d4b093f29236d"
+  ],
+  "suoni/verso_5_lontano.wav": [
+    7609184,
+    227092,
+    "7387dacf40a4663d21c739c175b9d90b1f3da49339d1f870eb6972a13390e529"
+  ],
+  "suoni/verso_5_medio.wav": [
+    7836288,
+    227092,
+    "3baabe21f8862325d6a3a04f5a647e80e487374e80518923c108bf72fd0c3ea8"
+  ],
+  "suoni/verso_5_vicino.wav": [
+    8063392,
+    227092,
+    "a8ea0f60faf20eeb65496588dce5a7104ce34f8e3d81540a9a7565a594c4670b"
+  ],
+  "suoni/verso_6_lontano.wav": [
+    5649088,
+    179714,
+    "33f555d8a7c503e34e5cde2df19d4463875283189894453b1e4caaa272f9c5ee"
+  ],
+  "suoni/verso_6_medio.wav": [
+    5828832,
+    179714,
+    "45a1397912d84047c4308f58fefe4195476e4c5e9be7e580c7f86e82ff669df2"
+  ],
+  "suoni/verso_6_vicino.wav": [
+    6008576,
+    179714,
+    "5a00fe99fafec6b14e3dd1cab22f337a6b73a8685800c24aa2cdb75a667b31ef"
+  ],
+  "suoni/verso_7_lontano.wav": [
+    12030112,
+    326000,
+    "64e3c7f967a362299b674d5ac71434866ffa00d2235f15e5e9a30821f78ae848"
+  ],
+  "suoni/verso_7_medio.wav": [
+    12356128,
+    326000,
+    "942077b6230223a2550c23344e19354625872b06edb6584a53e9eab178610802"
+  ],
+  "suoni/verso_7_vicino.wav": [
+    12682144,
+    326000,
+    "11d954ec24d3f25f7bdfcdb3ede540afad9555bb0601034359fb0a4615390840"
+  ],
+  "suoni/verso_8_lontano.wav": [
+    13356832,
+    369638,
+    "370e48b74b3fbabb0a8d5d0ede8af37fae350e13a1d8979693012ff28e9dee5c"
+  ],
+  "suoni/verso_8_medio.wav": [
+    13726496,
+    369638,
+    "70f1146c1b2a5b6eaa67cdbc088670da9518e68dc3b2c6c1fa2a8710c1f8ce4c"
+  ],
+  "suoni/verso_8_vicino.wav": [
+    14096160,
+    369638,
+    "caf3a7e10ccb7d53e5bdff0d000fde2c9247d821f412d1837e6dc2ea2f24a1ad"
+  ],
+  "suoni/verso_9_lontano.wav": [
+    10851104,
+    291714,
+    "e723e5862d2b3469558c1fd27fcb1d1b6b6a05e0c3c29db00f203bf6472fdc09"
+  ],
+  "suoni/verso_9_medio.wav": [
+    11142848,
+    291714,
+    "ac8b0662ab49921daa5a63ff84fa48b9f4fcd5b92afddb200c109fec7c41acd4"
+  ],
+  "suoni/verso_9_vicino.wav": [
+    11434592,
+    291714,
+    "eee10cf56912f0bf78137032afa7ddc08ea8c8c299079e9526589c3ccd890cd0"
+  ]
+}
