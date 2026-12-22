@@ -35,7 +35,7 @@ local function restorePages()
         local data = {}
         for i = 1, n do
             local page = vise.storage.get("lo_" .. v.bank .. "_" .. name .. "_" .. i)
-            assert(type(page) == "table", "Pagina de campanha ausente: " .. name)
+            assert(type(page) == "table" and next(page) ~= nil, "Pagina de campanha ausente: " .. name)
             for k, entry in page do
                 local box = entry.hold or entry
                 box.items = unpackItems(box.items)
@@ -43,6 +43,11 @@ local function restorePages()
                 assert(id and not data[id], "Registro duplicado")
                 data[id] = entry
             end
+        end
+        if v.entries then
+            local total = 0
+            for _ in data do total += 1 end
+            assert(total == v.entries[name], "Pagina incompleta: " .. name)
         end
         v[name] = data
     end
@@ -53,12 +58,12 @@ local function persist()
     local snapshot = table.clone(D)
     local v = table.clone(D.campaign)
     snapshot.campaign = v
-    v.pages = {}
+    v.pages, v.entries = {}, {}
     v.bank = if D.campaign.bank == 1 then 2 else 1
     local writes = 0
     for name, limit in { garage = 24, depots = 180, fallen = 6 } do
         local page, n = {}, 0
-        v.pages[name] = 0
+        v.pages[name], v.entries[name] = 0,0
         local function flush()
             if n == 0 then
                 return
@@ -77,6 +82,7 @@ local function persist()
             local box = entry.hold or entry
             box.items = packItems(box.items)
             page[tostring(k)] = entry
+            v.entries[name] += 1
             n += 1
             if n == limit then
                 flush()
@@ -86,7 +92,7 @@ local function persist()
         v[name] = nil
     end
     assert(vise.storage.set("outbreak1", snapshot), "Falha ao gravar a campanha")
-    D.campaign.bank, D.campaign.pages = v.bank, v.pages
+    D.campaign.bank, D.campaign.pages, D.campaign.entries = v.bank, v.pages, v.entries
     R.writes = writes
     if vise.storage.keys and vise.storage.remove then
         for _, key in vise.storage.keys() do

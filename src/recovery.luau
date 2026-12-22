@@ -56,6 +56,7 @@ local function deliveryTick(me,p)
     if a.queued then
         if found then
             if links()[found] and links()[found].id then finishDelivery("Ja registrado") return end
+            c.id = a.id
             links()[found],c.pos,c.seen,c.prev = c,point(found),D.time,nil
             if c.fuel then X.set_fuel(found,c.fuel) end
             finishDelivery("Entregue: " .. a.id)

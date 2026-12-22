@@ -80,6 +80,22 @@ local function initCampaign()
         end
     end
     v.profile = v.profile or 2
+    assert(modes[v.mode] and v.profile >= 1 and v.profile <= 4 and v.profile % 1 == 0,"Modo ou perfil invalido")
+    for _, field in {"garage","depots","fallen","book","wounds","towns"} do
+        assert(type(v[field])=="table","Campo de campanha invalido: " .. field)
+    end
+    for _,town in v.towns do
+        assert(v.towns[town.owner] and type(town.stock)=="number" and type(town.pop)=="number","Setor invalido")
+    end
+    if v.chapter then
+        assert(v.chapter>=1 and v.chapter<=5 and type(v.decisions)=="string"
+            and #v.decisions==v.chapter and not v.decisions:find("[^12]"),"Arquivo invalido")
+    end
+    if v.signal then
+        local a=v.signal
+        assert(a.kind>=1 and a.kind<=12 and a.step>=1 and a.step<=3 and v.towns[a.zone]
+            and a.q.x and a.start.x and type(a.deadline)=="number","Sinal invalido")
+    end
     R.selected, R.diplomat, R.tab, R.cursor = 1, 1, 1, 1
     R.buildAngle, R.lift, R.snap = 0, 0, false
     R.climate, R.sun, R.visible = 1, 0, false

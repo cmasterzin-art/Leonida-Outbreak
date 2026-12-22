@@ -131,7 +131,7 @@ local function social(me, p, dt)
         if m.away and not m.distress and D.time >= m.away then
             expedition(m,p)
         end
-        if not turn then
+        if m.away or not turn then
             continue
         end
         shift(m)
@@ -287,6 +287,7 @@ local function diplomacy(cmd, p)
     elseif cmd == 6 then
         t.rep = -80
         t.ally = false
+        t.pact = nil
         raid(p)
     end
     record(t.name .. " | reputacao " .. t.rep)

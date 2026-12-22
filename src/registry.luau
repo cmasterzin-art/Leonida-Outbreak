@@ -17,8 +17,10 @@ local function pin(c)
         toast("Garagem cheia. Libere um registro vazio")
         return false
     end
-    v.carSerial = (v.carSerial or 0) + 1
-    c.id = "LO-" .. v.carSerial
+    repeat
+        v.carSerial = (v.carSerial or 0) + 1
+        c.id = "LO-" .. v.carSerial
+    until not v.garage[c.id]
     v.garage[c.id] = c
     return true
 end

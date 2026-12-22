@@ -1,4 +1,3 @@
-;(function()
     local O = X.out
     O.reset()
     local D,R,rows,restore,advance,weather,event,social = O.inspect()
@@ -174,4 +173,3 @@
     assert(not R.delivery)
     nearby_vehicles,ground_z,vise.native.call = oldNearby,oldGround,originalCall
     print("OK | garage queue busy, single accepted request, rebind, duplicate refused")
-end)()

@@ -35,6 +35,9 @@ do
                     assert(type(D[k]) == type(value), "Campo invalido: " .. k)
                 end
             end
+            if D.schema == 2 then
+                assert(type(D.campaign) == "table" and type(D.campaign.pages) == "table", "Falta indice da campanha")
+            end
             D.schema = 2
         end
         local R: any = {
