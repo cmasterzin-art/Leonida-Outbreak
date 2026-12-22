@@ -1,0 +1,23 @@
+name: Upload verified RC2 files
+on:
+  push:
+    branches: [release/2.0.0-rc.2]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify files and attach to the RC2 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          test "$(gh release view v2.0.0-rc.2 --json isDraft --jq '.isDraft')" = true
+          gh release upload v2.0.0-rc.2 *.zip *.md SHA256SUMS.txt
