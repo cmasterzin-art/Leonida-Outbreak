@@ -35,6 +35,10 @@ local function bands(p, dt)
             D.migrated += 1
             b.x, b.y = p.x + 480 * math.cos(i), p.y + 480 * math.sin(i)
         else
+            local town = D.campaign.towns[(i+D.day)%#D.campaign.towns+1]
+            if D.campaign.adaptive and town.x and d>180 and (town.risk or 0)>50 then
+                b.dir = math.atan2(town.y-b.y,town.x-b.x)
+            end
             if d < math.max(90, D.noise * 5) then
                 b.dir = math.atan2(dy, dx)
             end

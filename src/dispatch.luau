@@ -91,6 +91,8 @@ function O.dispatch(i,p,m)
         a.resident = m.id
         m.away, m.distress = a.deadline+5,true
     end
+    clearScene()
+    R.exploring = nil
     v.signal = a
     mark(q,calls[i][1] .. " | Investigue o sinal")
     return true
@@ -130,6 +132,10 @@ local function radioRows(row)
         if not v.scenery then clearScene() end
     end)
     if not a then
+        local q = v.towns[R.zone].site
+        if q and v.scenery then
+            row("Marcar " .. scenes[q.index][1] .. (if q.found then " / vazio" else ""),function() mark(q,scenes[q.index][1]) end)
+        end
         local ch = R.channel or 1
         row("Canal: " .. channels[ch],function() R.channel = ch % #channels+1 end)
         for i, def in calls do
@@ -163,4 +169,41 @@ local function radioRows(row)
         end)
     end
     row("Abandonar (-5 reputacao)",function() closeCall(false) end)
+end
+
+-- One cached discovery per sector and stage. Discoveries coexist with the
+-- radio, but never compete for the same streamed objects.
+local function exploration(p)
+    local v = D.campaign
+    if v.signal or not v.scenery then return end
+    local town = v.towns[R.zone]
+    if v.event or S.interior~=0 or S.in_safe then
+        if R.exploring then clearScene() R.exploring = nil end
+        return
+    end
+    if not town.site or town.site.stage~=v.stage then
+        local q = atRange(p,55)
+        q.stage = v.stage
+        q.index = (R.zone*3+v.stage+(v.seed or 1)) % #scenes+1
+        town.site = q
+    end
+    local q = town.site
+    if R.exploring ~= q then
+        clearScene()
+        R.exploring = q
+    end
+    scenery(q,q.index,p)
+    if not q.found and near(q,p)<7 then
+        q.found = true
+        local reward = math.max(1,5-math.floor(v.stage/2))
+        if q.index%3==0 then
+            D.rations += reward
+        elseif q.index%3==1 then
+            D.materials += reward
+        else
+            v.parts += 1
+        end
+        record("Descoberta: " .. scenes[q.index][1])
+        if (town.risk or 0)>60 then O.noise(200) end
+    end
 end

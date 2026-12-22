@@ -80,6 +80,18 @@ function O.corpse(h, z)
         R.revenant = nil
     end
 end
+function O.lieLow(z)
+    return D.campaign.ambush and not z.risen and not z.siege and not z.quest
+        and (z.kind=="sleeper" or z.kind=="decayed")
+end
+function O.disturbed(h,z,x,y,height)
+    if not z.waitForPlayer then return true end
+    if not D.campaign.ambush or not C.RISE then return false end
+    if S.clock<(z.checkAt or 0) then return false end
+    z.checkAt = S.clock+0.45
+    local q = point(h)
+    return q and dist3(q.x,q.y,q.z,x,y,height)<4
+end
 local function search(h, q)
     call("TASK::CLEAR_PED_TASKS", "h,b->", h, true)
     ai("lure", "TASK::TASK_WANDER_IN_AREA", "h,v3,f32,f32,f32,b->", h, q.x, q.y, q.z, 3, 1, 2, false)

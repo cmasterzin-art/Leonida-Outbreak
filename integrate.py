@@ -58,6 +58,8 @@ def integrate(s,after,replace):
     after(1603,'    local rate,blend=X.out.speed(kind)\n    if rate then return rate,blend end')
     after(1655,'    X.out.infected(ped,z)')
     after(2099,'    X.out.corpse(ped,z)')
+    after(2110,'    if hs==false and X.out.lieLow(z) then z.waitForPlayer=true z.rise_at=S.clock+3 return end')
+    replace(2170,'S.clock >= z.rise_at','S.clock >= z.rise_at and X.out.disturbed(ped,z,mx,my,mz)')
     after(2203,'        if X.out.track(ped,z,me,d,px,py,pz,mx,my,mz) then continue end')
     line(2225,'        elseif not z.aware and (z.sees or d<=C.HEAR_ALWAYS) then')
     after(1740,'    if z and z.oldMax then call("ENTITY::SET_ENTITY_MAX_HEALTH","h,i32->",ped,z.oldMax) end')

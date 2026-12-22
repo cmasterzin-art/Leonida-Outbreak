@@ -136,6 +136,20 @@ local function rows()
             end)
         end
         if m then row("Rotina: " .. routine(m)) end
+        row("Cao: rastrear ponto de saque",function(_,p)
+            local h = S.dog and S.dog.ped
+            local q = h and valid(h) and point(h)
+            if not q or near(q,p)>10 then toast("Chame o cao") return end
+            local best,dist = nil,300
+            for i,loc in PLACES do
+                local d = near(loc,p)
+                if d<dist and O.remaining(i) then best,dist=loc,d end
+            end
+            if best then
+                mark(best,"Rastro: " .. best.name)
+                O.noise(45)
+            else toast("Sem rastro a 300 m") end
+        end)
         row("Recrutar    " .. roles[R.job], action("hire"))
         row("Trocar oficio da proxima vaga", action("role"))
     elseif R.tab == 4 then
@@ -288,6 +302,7 @@ local function rows()
             end
         end)
     elseif R.tab == 10 then
+        row("Falsa morte por proximidade: " .. yes(v.ambush),function() v.ambush=not v.ambush end)
         row("Apenas comuns    " .. yes(v.classic), function()
             v.classic = not v.classic
         end)
@@ -375,6 +390,7 @@ end
 O.requestDelivery = requestDelivery
 function O.stop()
     finishDelivery()
+    R.exploring = nil
     clearScene()
     unmark()
     R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil,nil,nil,nil,nil
@@ -400,6 +416,7 @@ function O.campaign(me, p, dt)
     utilities()
     scenario(me, p, dt)
     signalTick(p,dt)
+    exploration(p)
     deliveryTick(me,p)
     observeCars(me)
     remnants(p)
