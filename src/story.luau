@@ -74,6 +74,7 @@ local function storyRows(row)
             row("Investigar: " .. calls[ch[2]][1], function(_, p)
                 if O.dispatch(ch[2], p) then
                     v.signal.chapter = index
+                    O.broadcast(index)
                 end
             end)
         end
@@ -83,6 +84,7 @@ local function storyRows(row)
     else
         local function finish(label)
             v.ending = label
+            O.broadcast(({["Portas abertas"]=6,["A travessia"]=7,["Tratamento aberto"]=8,["Silencio no cais"]=9})[label])
             record("Epilogo: " .. label)
         end
         row("Ficar e reconstruir / 2 moradores", function()
@@ -122,6 +124,7 @@ local function storyRows(row)
             end)
         end
     end
+    O.archiveRows(row)
     for i = index - 1, 1, -1 do
         local chapter = chapters[i]
         row(chapter[1] .. " / " .. chapter[4 + tonumber(v.decisions:sub(i, i))])

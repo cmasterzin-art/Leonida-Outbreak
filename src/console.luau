@@ -458,6 +458,7 @@ function O.campaign(me, p, dt)
     scenario(me, p, dt)
     signalTick(p, dt)
     exploration(p)
+    O.cinema(me,p)
     deliveryTick(me, p)
     observeCars(me)
     remnants(p)
@@ -579,6 +580,7 @@ function O.input(me)
     end
 end
 function O.panel(draw, text)
+    O.subtitle(draw,text)
     local ev = D.campaign.event
     local a = D.campaign.signal
     if a and not R.visible and R.lastPos then

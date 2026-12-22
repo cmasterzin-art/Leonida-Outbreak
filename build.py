@@ -58,7 +58,7 @@ def compose(source):
     after(3371,'        X.out.treat(id)')
     replace(4369,'return S.resting','return X.out.bench() or S.resting')
     after(5777,catalog(ROOT/'content')+'\n'+'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
-                          ['survival','world','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','console','menu']))
+                          ['survival','world','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','cinema','console','menu']))
     for n in [5792,5793,5797,5798]:
         s[n-1]=''
     after(5801,'    X.out.labels(page)')
@@ -92,6 +92,16 @@ def compose(source):
         raise ValueError('Limite de fonte excedido')
     return result.encode()
 
+ANIM = "mods/stream/addon/lo_outbreak.zcd"
+
+
+def additions():
+    files = {ANIM: (ROOT / "assets/lo_outbreak.zcd").read_bytes()}
+    for i in range(1, 10):
+        files[f"{NAME}/radio/{i}.wav"] = (ROOT / f"assets/radio/{i}.wav").read_bytes()
+    return files
+
+
 def build(source=None, archive=None):
     src=source.read_bytes() if source else get(f'https://raw.githubusercontent.com/{REPO}/{TAG}/leonida_zombie.luau')
     script=compose(src)
@@ -106,8 +116,9 @@ def build(source=None, archive=None):
         files[NAME+'/'+path]=check(blob[offset:offset+size],digest)
     if len(files)!=31:
         raise ValueError('Recursos incompletos')
+    files.update(additions())
     for path,data in files.items():
-        dst=OUT/path
+        dst=(OUT.parent if path == ANIM else OUT)/path
         dst.parent.mkdir(parents=True,exist_ok=True)
         dst.write_bytes(data)
     print('Montagem validada:',len(files),'arquivos,',len(script),'bytes de Luau')
@@ -143,7 +154,7 @@ def install(target, files):
         shutil.copy2(ini,backup/'vise.ini')
     ini.write_bytes(cfg.encode())
     for path in sorted(files, key=lambda p:p.endswith('.luau')):
-        dest=scripts/path
+        dest=(target if path == ANIM else scripts)/path
         dest.parent.mkdir(parents=True,exist_ok=True)
         if dest.exists() and dest.read_bytes()!=files[path]:
             old=backup/path

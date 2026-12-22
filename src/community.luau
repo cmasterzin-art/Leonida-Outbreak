@@ -27,6 +27,7 @@ function O.owns(ped)
     return false
 end
 function O.cleanup()
+    if O.stopCinema then O.stopCinema() end
     cancelSample()
     if O.clearScene then
         O.clearScene()

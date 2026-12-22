@@ -80,6 +80,7 @@ function O.infected(h, z)
     z.watch = S.clock + rand() * 0.6
 end
 function O.corpse(h, z)
+    O.stopClip(h)
     local q = point(h)
     if not q then
         return
@@ -162,6 +163,7 @@ local function injuredLeg(h, z)
 end
 function O.track(h, z, me, d, x, y, height, mx, my, mz)
     local k = z.kind
+    O.animate(h,z,d)
     if S.clock < (z.watch or 0) then
         return z.sleeping == true
     end
@@ -190,6 +192,7 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
             z.fed, z.eating = R.scentEnd, S.clock + 5
             call("TASK::CLEAR_PED_TASKS", "h,b->", h, true)
         end
+        O.animate(h,z,d)
         if S.clock < z.eating then
             return true
         end

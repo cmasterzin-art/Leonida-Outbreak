@@ -64,6 +64,7 @@ def integrate(s,after,replace):
     replace(2170,'S.clock >= z.rise_at','S.clock >= z.rise_at and X.out.disturbed(ped,z,mx,my,mz)')
     after(2203,'        if X.out.track(ped,z,me,d,px,py,pz,mx,my,mz) then continue end')
     line(2225,'        elseif not z.aware and (z.sees or d<=C.HEAR_ALWAYS) then')
+    after(1736,'    X.out.stopClip(ped)')
     after(1740,'    if z and z.oldMax then call("ENTITY::SET_ENTITY_MAX_HEALTH","h,i32->",ped,z.oldMax) end')
     after(6209,'        X.out.succession(me)')
     after(6211,'        X.out.inherit()')
