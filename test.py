@@ -26,6 +26,8 @@ assert script.count(hook) == 1
 script = script.replace(hook, b"""
 O.inspect=function() return D,R,rows,restorePages,advance,weather,incident,social end
 O.signalTick=signalTick
+O.regionDay=regionDay
+O.base=S
 O.deliveryTick=deliveryTick
 """ + hook)
 run(script, b"local function runScenarios()", fixture("scenarios"), fixture("roadmap"),
@@ -44,3 +46,18 @@ run(legacy, b"db.outbreak1.campaign={bank=1,pages={garage=1}}", script,
 print("OK | refuse future, truncated and missing-page saves", flush=True)
 run(b"local function boot()", script, b"return X.out end", fixture("reload"))
 run(script, fixture("soak"))
+run(script, b"local function rc()", fixture("rc"), b"end rc()")
+
+# Optional path to a VISE source checkout enables real ScriptStorage round trips.
+scenario.write_bytes(b"\n".join([fixture("mock"),script,b"local function capacity()",fixture("capacity"),b"end capacity()"]))
+snapshot = ROOT/"build"/"storage-test.json"
+snapshot.write_bytes(subprocess.check_output([cli,str(scenario)]).strip())
+from tools.campanhas import inspect
+inspect(snapshot)
+if len(sys.argv)>2:
+    from pathlib import Path
+    src = Path(sys.argv[2])/"plugins/luau/src"
+    binary = ROOT/"build"/"storage-test"
+    subprocess.run(["g++","-std=c++20","-I",src,ROOT/"tests/storage.cpp",src/"storage.cpp","-o",binary],check=True)
+    subprocess.run([binary,snapshot],check=True)
+    inspect(snapshot)

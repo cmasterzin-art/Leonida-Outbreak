@@ -269,6 +269,7 @@ local z = { kind = "normal", lastHp = 215, aware = false }
 O.track("z", z, "player", 12, 1, 2, 3, 12, 2, 3)
 assert(z.kind == "crawler")
 vise.native.call = native
+S.bag.items = { { id = "acqua", x = 1, y = 1, n = 2 } }
 local set = vise.storage.set
 vise.storage.set = function(k, t)
     if k:match("_state_bag$") then
@@ -339,7 +340,7 @@ O.input("player")
 assert(R.visible)
 testKey = "DPAD_LEFT"
 O.input("player")
-assert(R.tab == 14)
+assert(R.tab == 15)
 testKey = "B"
 O.input("player")
 assert(not R.visible)

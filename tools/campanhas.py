@@ -10,21 +10,35 @@ from datetime import datetime
 def inspect(path):
     raw = path.read_bytes()
     d = json.loads(raw)
-    state = d["outbreak1"]
-    if state["schema"] not in (1, 2, 3):
+    state = d.get("outbreak1") if isinstance(d, dict) else None
+    if not isinstance(state, dict) or state.get("schema") not in (1, 2, 3):
         raise ValueError("Versão incompatível")
+    if not isinstance(state.get("members"), (list, dict)) or not isinstance(state.get("day"), int):
+        raise ValueError("Dados da campanha incompletos")
     v = state.get("campaign", {})
-    if state["schema"]==3:
+    if state["schema"] >= 2:
+        if not isinstance(v, dict) or v.get("bank") not in (1, 2):
+            raise ValueError("Banco inválido")
         prefix = f"lo_{v['bank']}_"
-        if v['bank'] not in (1, 2) or len(d.get(prefix+"regions", [])) != 7:
-            raise ValueError("Banco regional inválido")
-        for name in ("survival","cane","bag","mycar","stash","locker","safehouse","mycar_fuel","config"):
-            if prefix+"state_"+name not in d:
-                raise ValueError("Estado ausente: " + name)
-    for key, count in v.get("pages", {}).items():
-        for i in range(1, count + 1):
-            if not isinstance(d[f"lo_{v['bank']}_{key}_{i}"], dict):
-                raise ValueError("Página inválida")
+        if state["schema"] == 3:
+            regions = d.get(prefix+"regions")
+            if not v.get("regionPage") or not isinstance(regions, list) or len(regions) != 7:
+                raise ValueError("Banco regional inválido")
+            for name in ("survival", "cane", "bag", "mycar", "stash", "locker", "safehouse", "mycar_fuel", "config"):
+                if d.get(prefix+"state_"+name) is None:
+                    raise ValueError("Estado ausente de " + name)
+        for key in ("garage", "depots", "fallen"):
+            count = v.get("pages", {}).get(key)
+            if type(count) is not int or not 0 <= count <= 256:
+                raise ValueError("Índice inválido de " + key)
+            ids = set()
+            for i in range(1, count + 1):
+                page = d.get(f"{prefix}{key}_{i}")
+                if not isinstance(page, dict) or not page or ids.intersection(page):
+                    raise ValueError("Página inválida de " + key)
+                ids.update(page)
+            if ("entries" in v or state["schema"] == 3) and v.get("entries", {}).get(key) != len(ids):
+                raise ValueError("Registros incompletos de " + key)
     print(path.name, len(raw), "bytes | dia", state["day"], "| modo", v.get("mode",2),
           "| moradores", len(state["members"]), "|", datetime.fromtimestamp(path.stat().st_mtime))
     return raw

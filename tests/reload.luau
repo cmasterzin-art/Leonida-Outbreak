@@ -30,3 +30,42 @@ vise.storage.set = setter
 local recovered = boot()
 assert(recovered.inspect().campaign.garage["LO-2"])
 print("OK | cold reload mid-mission, partial-page rejection, interrupted reset")
+
+local old = copy(db.outbreak1)
+local v = old.campaign
+local prefix = "lo_" .. v.bank .. "_"
+old.schema = 2
+v.regionPage = nil
+v.towns = copy(db[prefix .. "regions"])
+for _, k in
+    { "survival", "cane", "bag", "mycar", "stash", "locker", "safehouse", "mycar_fuel", "config" }
+do
+    db[k] = copy(db[prefix .. "state_" .. k])
+end
+db.bag = { level = 1, items = { { id = "kit", x = 0, y = 0 } } }
+db[prefix .. "garage_1"]["LO-2"].hold.items = "snack,0,0,0,2"
+db.outbreak1 = old
+local upgraded = boot()
+local state = upgraded.inspect()
+assert(state.schema == 3 and state.campaign.signal.step == 2 and upgraded.save())
+assert(state.campaign.garage["LO-2"].hold.items[1].n == 2)
+local active = db.outbreak1.campaign.bank
+assert(active ~= v.bank and db.outbreak1.schema == 3)
+local bag = "lo_" .. active .. "_state_bag"
+assert(db[bag].items[1].id == "kit")
+local before = state.rations
+state.rations += 7
+upgraded.base.bag.items = {}
+vise.storage.set = function(k, val)
+    if k:find("_state_bag") then
+        return false
+    end
+    return setter(k, val)
+end
+assert(not upgraded.save())
+vise.storage.set = setter
+assert(db.outbreak1.campaign.bank == active and boot().inspect().rations == before)
+db[bag] = nil
+local success, reason = pcall(boot)
+assert(not success and tostring(reason):find("Estado ausente: bag", 1, true))
+print("OK | schema 2 -> 3, legacy inventory, failed bag write and missing active bag")

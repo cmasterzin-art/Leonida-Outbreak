@@ -29,6 +29,41 @@ class TestOffline(unittest.TestCase):
             self.assertEqual(next(active.parent.glob("*.bak")).read_bytes(),b"damaged")
 
 
+    def test_backup_banks(self):
+        import json
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root/"scripts/.data/leonida_outbreak.json"
+            path.parent.mkdir(parents=True)
+            data = {"lo_2_garage_1": {"LO-1": {}, "LO-2": {}}}
+            data["outbreak1"] = {"schema": 2, "day": 30, "members": [], "campaign": {
+                "bank": 2, "pages": {"garage": 1, "fallen": 0, "depots": 0},
+                "entries": {"garage": 2, "fallen": 0, "depots": 0}}}
+            path.write_text(json.dumps(data))
+            transfer(root, 2, False)
+            data["outbreak1"]["schema"] = 3
+            data["outbreak1"]["campaign"]["regionPage"] = True
+            data["lo_2_regions"] = [{} for _ in range(7)]
+            for name in ("survival", "cane", "bag", "mycar", "stash", "locker", "safehouse", "mycar_fuel", "config"):
+                data["lo_2_state_"+name] = False
+            path.write_text(json.dumps(data))
+            transfer(root, 3, False)
+            slot = root/"outbreak-backup/campanha-3.json"
+            good = path.read_bytes()
+            for key in ("lo_2_state_bag", "lo_2_regions", "lo_2_garage_1"):
+                altered = dict(data)
+                del altered[key]
+                slot.write_text(json.dumps(altered))
+                with self.assertRaises(ValueError):
+                    transfer(root, 3, True)
+                self.assertEqual(good, path.read_bytes())
+            del data["lo_2_garage_1"]["LO-2"]
+            slot.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                transfer(root, 3, True)
+            self.assertEqual(good, path.read_bytes())
+
+
 class TestPackage(unittest.TestCase):
     def test_private_bundle(self):
         import subprocess
@@ -55,6 +90,14 @@ class TestPackage(unittest.TestCase):
             for path in (contents / "scripts").rglob("*"):
                 if path.is_file():
                     self.assertEqual(path.read_bytes(), (target / path.relative_to(contents)).read_bytes())
+            from build import ANIM
+            import wave
+            self.assertEqual((contents / ANIM).read_bytes(), (target / ANIM).read_bytes())
+            self.assertTrue((target / ANIM).read_bytes().startswith(b"RSC8"))
+            for i in range(1, 10):
+                with wave.open(str(target/"scripts"/NAME/f"radio/{i}.wav")) as w:
+                    self.assertEqual((w.getnchannels(), w.getframerate(), w.getsampwidth()), (1,22050,2))
+                    self.assertGreater(w.getnframes(), 22050)
             script = NAME + ".luau"
             (contents / "scripts" / script).write_bytes(b"bad")
             result = subprocess.run(cmd, cwd=root, capture_output=True)
