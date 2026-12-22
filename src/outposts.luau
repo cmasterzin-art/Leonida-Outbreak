@@ -9,7 +9,7 @@ local function localPost(p)
     end
 end
 function O.buildZone(p)
-    return home(p) or localPost(p) ~= nil
+    return (D.campaign.mode ~= 10 and home(p)) or localPost(p) ~= nil
 end
 local function stationRows(row)
     local posts = stations()

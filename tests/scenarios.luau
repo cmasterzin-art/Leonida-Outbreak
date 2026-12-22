@@ -10,7 +10,7 @@ end
 assert(C.MAX_ZOMBIES == 10 and not C.AUTO_START and not S.on)
 menu_build()
 assert(labels.toggle == "Ativar Outbreak")
-for i = 1, 8 do
+for i = 1, 16 do
     click("mode")
 end
 assert(state().campaign.mode == 2)

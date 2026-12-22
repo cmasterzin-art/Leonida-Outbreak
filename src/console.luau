@@ -12,6 +12,7 @@ local tabs = {
     "Diagnostico",
     "Radio",
     "Arquivo do cais",
+    "Atlas",
 }
 local function yes(b)
     return if b then "sim" else "nao"
@@ -49,7 +50,7 @@ local function rows()
         end)
         row("Aplicar modo sem apagar progresso", function(me)
             if v.signal then toast("Encerre o sinal de radio") return end
-            if v.mode == 3 and v.hardcore then
+            if v.hardcore or v.bitten then
                 toast("Hardcore exige reinicio")
                 return
             end
@@ -57,7 +58,7 @@ local function rows()
                 return
             end
             v.mode = R.proposed
-            if v.mode == 3 then
+            if v.mode == 3 or v.mode == 14 then
                 v.hardcore = true
             end
             v.event, v.exit, v.evac = nil, nil, 0
@@ -312,6 +313,8 @@ local function rows()
             v.defense = not v.defense
             advance()
         end)
+    elseif R.tab == 14 then
+        atlasRows(row)
     elseif R.tab == 13 then
         storyRows(row)
     elseif R.tab == 12 then
@@ -390,6 +393,7 @@ function O.captions(page)
 end
 function O.campaign(me, p, dt)
     daily(me, p, dt)
+    director(p)
     medicine(me, p, dt)
     social(me, p, dt)
     patrols(me,p)

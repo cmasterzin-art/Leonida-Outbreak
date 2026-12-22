@@ -21,7 +21,7 @@ do
         end,
     }
     press("K")
-    for i = 1, 13 do
+    for i = 1, 14 do
         assert(R.tab == i)
         assert(#rows() > 0)
         X.out.panel(draw, noop)
@@ -35,7 +35,7 @@ do
     press("DOWN")
     press("RETURN")
     assert(v.mode == 3 and C.HIT_DAMAGE == 0.13)
-    for mode = 1, 8 do
+    for mode = 1, 16 do
         v.mode = mode
         D.time = 0
         advance()
@@ -125,6 +125,6 @@ do
     X.out.succession(me)
     assert(v.ended and S.want_on == false)
     print(
-        "OK | 13 screens, 8 modes, 7 stages, 8 weather states, 13 events, expeditions, diplomacy, save pages, tracking, succession"
+        "OK | 14 screens, 16 modes, 7 stages, 8 weather states, 13 events, expeditions, diplomacy, save pages, tracking, succession"
     )
 end

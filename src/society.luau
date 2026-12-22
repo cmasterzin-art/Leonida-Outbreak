@@ -15,7 +15,7 @@ function O.duty(m)
 end
 local function shift(m)
     local job = routine(m)
-    if m.away or m.order ~= 1 then return end
+    if D.campaign.mode==12 or m.away or m.order ~= 1 then return end
     if job == "Descanso" then
         m.morale = math.min(100,m.morale+2+count("cama"))
     elseif job == "Tratamento" and D.power >= 10 then
@@ -55,7 +55,7 @@ local function patrols(me,p)
     local t = v.towns[v.towns[R.zone].owner]
     local a = R.visitors[1]
     if a then
-        if not v.patrols or a.faction ~= t.name or t.rep<0 or near(a,p)>85 or D.time>a.depart
+        if v.mode==12 or not v.patrols or a.faction ~= t.name or t.rep<0 or near(a,p)>85 or D.time>a.depart
             or (a.ped and (not same(a.ped,a) or is_dead(a.ped))) then
             removeActor(a)
             R.visitors[1] = nil
@@ -69,7 +69,7 @@ local function patrols(me,p)
                 ai("lure","TASK::TASK_WANDER_IN_AREA","h,v3,f32,f32,f32,b->",a.ped,a.x,a.y,a.z,8,1,2,false)
             end
         end
-    elseif v.patrols and D.time >= (v.patrolAt or 60) and S.interior==0 and not S.in_safe
+    elseif v.mode~=12 and v.patrols and D.time >= (v.patrolAt or 60) and S.interior==0 and not S.in_safe
         and not S.siege and not S.horde and not v.signal and not v.event then
         v.patrolAt = D.time + 240
         if t.rep < 0 then raid(p) return end

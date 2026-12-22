@@ -88,7 +88,7 @@ local function expedition(m,p)
         local t = D.campaign.towns[m.sector or R.zone]
         t.rep = math.min(100, t.rep + 5)
         record(m.name .. " explorou " .. t.name)
-    elseif m.order == 11 and #D.members < 4 + math.min(2, count("barraca")) then
+    elseif D.campaign.mode~=12 and m.order == 11 and #D.members < 4 + math.min(2, count("barraca")) then
         local n = {
             name = names[rand_int(1, #names)],
             role = roles[rand_int(1, #roles)],
@@ -251,6 +251,7 @@ local function diplomacy(cmd, p)
         toast("Visite o setor ou construa o comando")
         return
     end
+    if D.campaign.mode==12 then toast("Alone: diplomacia suspensa") return end
     if cmd == 2 then
         if D.rations < 2 then
             toast("Faltam duas provisoes")

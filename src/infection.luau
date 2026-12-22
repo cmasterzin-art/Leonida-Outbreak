@@ -274,6 +274,10 @@ function O.wound()
     if rand() < (if wound == "mordida" then 0.68 else 0.12) then
         D.infection = math.min(100, D.infection + 15)
     end
+    if v.mode==15 and wound=="mordida" then
+        v.bitten = v.bitten or D.time+90
+        record("Mordida fatal | 90 s para preparar o legado")
+    end
     record(region .. " / " .. wound)
 end
 function O.cure(id)
@@ -308,7 +312,7 @@ local function medicine(me, p, dt)
             S.fatigue = math.min(100, S.fatigue + dt * 0.2)
         end
     end
-    if D.infection >= 100 and S.max_health > 0 then
+    if (D.infection >= 100 or (v.bitten and D.time>=v.bitten)) and S.max_health > 0 then
         set_health(me, 0)
     end
     local _, beam = call("WEAPON::IS_FLASH_LIGHT_ON", "h->b", me)
@@ -336,7 +340,12 @@ function O.succession(me)
         end
     end
     v.wounds, v.fracture = {}, false
-    if v.mode == 3 then
+    v.deaths = (v.deaths or 0)+1
+    v.bitten = nil
+    v.memorial = v.memorial or {}
+    table.insert(v.memorial,"Dia " .. D.day .. " / " .. (v.avatar or "Sobrevivente"))
+    if #v.memorial>10 then table.remove(v.memorial,1) end
+    if v.mode == 3 or v.mode == 14 then
         v.ended = true
         S.want_on = false
         record("Hardcore encerrado. Reinicie no F4")

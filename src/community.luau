@@ -47,6 +47,7 @@ function O.reset()
     O.restart()
 end
 local function recruit(p)
+    if D.campaign.mode==12 then toast("Alone: recrutamento indisponivel") return end
     if not home(p) then
         toast("Registre um abrigo e volte a ele")
         return
@@ -140,7 +141,8 @@ local function community(me, p, dt)
             else false
         local target = if follows then p else S.safe
         local threat = if follows then escortTarget else guardTarget
-        if m.away then
+        if D.campaign.mode==12 then target = nil
+        elseif m.away then
             local a = D.campaign.signal
             target = if m.distress and a and a.resident == m.id then a.q else nil
             threat = nil
@@ -247,7 +249,7 @@ local function factions(me, p, dt)
     D.patrol -= dt
     if D.patrol <= 0 and not S.siege and not S.horde and not S.in_safe and S.interior == 0 then
         D.patrol = 300 + rand() * 180
-        if rand() < 0.5 + D.reputation / 200 then
+        if D.campaign.mode~=12 and rand() < 0.5 + D.reputation / 200 then
             D.rations += 2
             D.materials += 1
             toast("Caravana local enviou 2 provisoes e sucata")

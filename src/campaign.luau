@@ -8,6 +8,8 @@ local modes = {
     "Last Stand",
     "Extraction",
     "Sandbox",
+    "Patient Zero", "Nomad", "Blackout", "Alone",
+    "Blood Moon", "No Hope", "One Bite", "The Long Road",
 }
 local stages = { "Surto", "Colapso", "Escassez", "Comunidades", "Disputa", "Fome", "Ruinas" }
 local groups = {
@@ -118,7 +120,9 @@ local function advance()
         1.8
     )
     v.factor = if m == 3 then 1.85 elseif m == 8 then v.needs else 1
-    C.SIEGE = m ~= 8 or v.defense
+    if m == 14 then v.scarcity,v.factor = 0.15,2 end
+    if m == 10 and R.car and R.car.mobile then v.factor = 0.65 end
+    C.SIEGE = m ~= 10 and (m ~= 8 or v.defense)
     C.HORDES = m ~= 6
     C.SIGHT_NIGHT = if v.season == 7 then 12 else 30
     C.SIGHT = if v.season == 7 then 9 else 20
@@ -128,8 +132,8 @@ local function advance()
     C.SIEGE_CHANCE_MIN = 0.04 + level * 0.02
     C.HORDE_EVERY_MIN = math.max(4, 24 - level * 3)
     C.HORDE_EVERY_MAX = C.HORDE_EVERY_MIN + 12
-    R.roads = if m == 1 and level <= 2 then (if level == 1 then 0.55 else 0.18) else 0
-    R.multiplier = if m == 1 then math.min(1, 0.25 * level) elseif m == 8 then v.aggression else 1
+    R.roads = if m == 9 and d<=3 then 0.8 elseif m == 1 and level <= 2 then (if level == 1 then 0.55 else 0.18) else 0
+    R.multiplier = if m == 9 then math.min(1,d/8) elseif m == 1 then math.min(1, 0.25 * level) elseif m == 8 then v.aggression else 1
 end
 advance()
 function O.begin(me)
@@ -139,7 +143,7 @@ function O.begin(me)
         record("Campanha encerrada. Reinicie pelo F4.")
         return
     end
-    if D.campaign.mode == 3 then
+    if D.campaign.mode == 3 or D.campaign.mode == 14 then
         D.campaign.hardcore = true
     end
     R.lastLaw = R.roads == 0
@@ -151,13 +155,13 @@ function O.roads()
     return R.roads or 0
 end
 function O.limit()
-    return math.clamp(math.floor(C.MAX_ZOMBIES * (R.multiplier or 1)), 1, ({6,12,20,30})[D.campaign.profile])
+    return math.clamp(math.floor(C.MAX_ZOMBIES * (R.multiplier or 1) * (D.campaign.pressure or 1)), 1, ({6,12,20,30})[D.campaign.profile])
 end
 function O.needs()
     return D.campaign.factor
 end
 function O.surface()
-    return D.campaign.mode == 1 and R.roads > 0
+    return R.roads > 0
 end
 function O.beforeScan(h)
     if not O.surface() or X.is_arcade(h) or S.zombies[h] then
@@ -245,7 +249,7 @@ local function daily(me, p, dt)
     local v = D.campaign
     advance()
     if R.lastLaw ~= (R.roads == 0) then
-        if D.campaign.mode == 3 then
+        if D.campaign.mode == 3 or D.campaign.mode == 14 then
             D.campaign.hardcore = true
         end
         R.lastLaw = R.roads == 0
@@ -270,7 +274,7 @@ local function daily(me, p, dt)
             best, R.zone = distance, i
         end
     end
-    if v.mode == 8 and not v.defense and S.siege_at then
+    if not C.SIEGE and S.siege_at then
         S.siege_at = nil
     end
     if v.lastDay ~= D.day then

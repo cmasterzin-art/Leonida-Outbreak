@@ -57,7 +57,7 @@ def compose(source):
     after(3371,'        X.out.treat(id)')
     replace(4369,'return S.resting','return X.out.bench() or S.resting')
     after(5777,'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
-                          ['survival','world','construction','community','storage','campaign','society','infection','settlement','events','registry','transport','road','dispatch','outposts','story','console','menu']))
+                          ['survival','world','construction','community','storage','campaign','society','infection','settlement','events','registry','transport','road','dispatch','outposts','story','director','console','menu']))
     for n in [5792,5793,5797,5798]:
         s[n-1]=''
     after(5801,'    X.out.labels(page)')
