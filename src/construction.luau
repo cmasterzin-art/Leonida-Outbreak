@@ -270,6 +270,9 @@ local function defense(p, dt)
             end
         end
     end
+    for _, t in D.campaign.towns do
+        if t.ally and (t.pact or 0)>D.day then force -= 1 end
+    end
     force = math.max(0, force - jobs("soldado") - count("vigia"))
     for i = #D.builds, 1, -1 do
         local b = D.builds[i]

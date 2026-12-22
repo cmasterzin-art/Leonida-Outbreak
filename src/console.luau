@@ -136,6 +136,7 @@ local function rows()
                 resident(m, 4)
             end)
         end
+        if m then row("Rotina: " .. routine(m)) end
         row("Recrutar    " .. roles[R.job], action("hire"))
         row("Trocar oficio da proxima vaga", action("role"))
     elseif R.tab == 4 then
@@ -197,6 +198,7 @@ local function rows()
                 diplomacy(i, p)
             end)
         end
+        societyRows(row,t)
     elseif R.tab == 6 then
         if c then
             row(string.format("Motor %d   Bateria %d   Pneus %d", c.engine, c.battery, c.tires))
@@ -385,6 +387,7 @@ function O.campaign(me, p, dt)
     daily(me, p, dt)
     medicine(me, p, dt)
     social(me, p, dt)
+    patrols(me,p)
     scenario(me, p, dt)
     signalTick(p,dt)
     observeCars(me)

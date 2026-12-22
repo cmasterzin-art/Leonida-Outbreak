@@ -14,7 +14,7 @@ local function removeActor(a)
     X.npc_remove(a)
 end
 function O.owns(ped)
-    for _, set in { R.actors, R.enemies } do
+    for _, set in { R.actors, R.enemies, R.visitors } do
         for _, a in set do
             if a.ped == ped then
                 return true
@@ -28,7 +28,7 @@ function O.owns(ped)
 end
 function O.cleanup()
     if O.clearScene then O.clearScene() end
-    for _, set in { R.actors, R.enemies } do
+    for _, set in { R.actors, R.enemies, R.visitors } do
         for _, a in set do
             removeActor(a)
         end
@@ -141,7 +141,10 @@ local function community(me, p, dt)
         local target = if follows then p else S.safe
         local threat = if follows then escortTarget else guardTarget
         if m.away then
-            target = nil
+            local a = D.campaign.signal
+            target = if m.distress and a and a.resident == m.id then a.q else nil
+            threat = nil
+            follows = false
         end
         local a = R.actors[m]
         if a and a.ped and same(a.ped, a) and is_dead(a.ped) then
@@ -193,7 +196,7 @@ local function community(me, p, dt)
                     if shooting then
                         X.make_noise(q.x, q.y, q.z, 70, me)
                     end
-                elseif m.order == 4 and S.safe then
+                elseif O.duty(m) == "Patrulhar" and S.safe then
                     ai(
                         "lure",
                         "TASK::TASK_WANDER_IN_AREA",

@@ -39,6 +39,7 @@ do
         end
         local R: any = {
             actors = {},
+            visitors = {},
             props = {},
             enemies = {},
             elapsed = 0,

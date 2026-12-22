@@ -134,6 +134,7 @@ local function social(me, p, dt)
         if not turn then
             continue
         end
+        shift(m)
         m.hunger = clamp(m.hunger + (if D.rations > 0 then 10 else -15), 0, 100)
         m.morale = clamp((m.morale + D.morale) / 2 + (if m.trait == "Insone" then -4 else 1), 0, 100)
         if m.infection > 0 then
@@ -173,7 +174,7 @@ local function social(me, p, dt)
                 FRIENDS[h] = nil
                 blip_remove(a.blip)
                 zombify(h, me)
-                X.become_aware(h, S.zombies[h], me)
+                if S.zombies[h] then X.become_aware(h, S.zombies[h], me) end
                 record(m.name .. " virou infectado")
             else
                 removeActor(a)
