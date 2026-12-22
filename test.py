@@ -5,8 +5,8 @@ parts = [ROOT/'tests/mock.luau',OUT/(NAME+'.luau'),ROOT/'tests/scenarios.luau']
 mock,script,alpha=(p.read_bytes() for p in parts)
 hook=b"function O.stop()"
 assert script.count(hook)==1
-script=script.replace(hook,b"O.inspect=function() return D,R,rows,restorePages,advance,weather,incident,social end\n"+hook)
-scenario.write_bytes(b'\n'.join([mock,script,b'local function runScenarios()',alpha,(ROOT/'tests/roadmap.luau').read_bytes(),b'end runScenarios()']))
+script=script.replace(hook,b"O.inspect=function() return D,R,rows,restorePages,advance,weather,incident,social end\nO.signalTick=signalTick\n"+hook)
+scenario.write_bytes(b'\n'.join([mock,script,b'local function runScenarios()',alpha,(ROOT/'tests/roadmap.luau').read_bytes(),b'end runScenarios()', (ROOT/'tests/expansion.luau').read_bytes()]))
 def run():
     subprocess.run([sys.argv[1] if len(sys.argv)>1 else 'luau',str(scenario)],check=True)
 run()

@@ -29,7 +29,7 @@ local function weather(index)
 end
 local function incident(i, p)
     local v = D.campaign
-    if v.event or v.mode == 7 then
+    if v.signal or v.event or v.mode == 7 then
         toast("Evento ou extracao em andamento")
         return
     end
@@ -101,7 +101,7 @@ local function scenario(me, p, dt)
             record("Dano ambiental em " .. b.kind)
         end
     end
-    if v.mode == 7 then
+    if v.signal or v.mode == 7 then
         return
     end
     local e = v.event

@@ -72,9 +72,10 @@ local function assign(m)
         record(m.name .. " / " .. orders[m.order])
     end
 end
-local function expedition(m)
+local function expedition(m,p)
     m.away = nil
     if rand() * 100 > m.skill + 38 then
+        if not m.distress and O.dispatch(12,p,m) then return end
         m.infection += 25
         m.hidden = m.trait == "Reservado"
         record(m.name .. " voltou ferido")
@@ -127,8 +128,8 @@ local function social(me, p, dt)
     for i = #D.members, 1, -1 do
         local m = D.members[i]
         O.enroll(m)
-        if m.away and D.time >= m.away then
-            expedition(m)
+        if m.away and not m.distress and D.time >= m.away then
+            expedition(m,p)
         end
         if not turn then
             continue

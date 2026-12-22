@@ -10,6 +10,7 @@ local tabs = {
     "Eventos",
     "Sandbox",
     "Diagnostico",
+    "Radio",
 }
 local function yes(b)
     return if b then "sim" else "nao"
@@ -46,6 +47,7 @@ local function rows()
             R.proposed = nextOf(R.proposed or v.mode, modes)
         end)
         row("Aplicar modo sem apagar progresso", function(me)
+            if v.signal then toast("Encerre o sinal de radio") return end
             if v.mode == 3 and v.hardcore then
                 toast("Hardcore exige reinicio")
                 return
@@ -69,6 +71,7 @@ local function rows()
         row("Temperatura    " .. (R.temp or 28) .. " C    /    " .. climates[v.season])
         row("Lider    " .. (if v.chief == "" then "Sem eleicao" else v.chief))
         row("Ondas    " .. v.wave .. "    /    Sinais    " .. v.evac .. "/3")
+        row("Resumo: " .. D.rations .. " provisoes / moral " .. math.floor(D.morale) .. " / " .. #D.members .. " pessoas")
         row("Salvar agora", function()
             save_state()
             if not R.saveError then
@@ -248,6 +251,7 @@ local function rows()
                 mark(v.event.q, incidents[v.event.kind])
             end
         end)
+        row("Exibir hordas: " .. yes(not R.hideBands), function() R.hideBands = not R.hideBands end)
     elseif R.tab == 8 then
         for i = #v.book, 1, -1 do
             row(v.book[i])
@@ -303,6 +307,8 @@ local function rows()
             v.defense = not v.defense
             advance()
         end)
+    elseif R.tab == 12 then
+        radioRows(row)
     else
         row("Diagnostico ativo    " .. yes(R.dev), function()
             R.dev = not R.dev
@@ -359,6 +365,7 @@ local function rows()
     return list
 end
 function O.stop()
+    clearScene()
     unmark()
     R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil,nil,nil,nil,nil
     R.visible, R.preview, R.dev = false, false, false
@@ -379,6 +386,7 @@ function O.campaign(me, p, dt)
     medicine(me, p, dt)
     social(me, p, dt)
     scenario(me, p, dt)
+    signalTick(p,dt)
     observeCars(me)
     remnants(p)
 end
@@ -388,7 +396,10 @@ local function input(me)
         R.visible = false
         return
     end
-    if vise.input.is_down("ALT") and key("K") then
+    if vise.input.is_down("ALT") and (key("R") or key("V") or key("M")) then
+        R.tab = if key("R") then 12 elseif key("V") then 6 else 7
+        R.cursor, R.visible, S.show_hud = 1,true,true
+    elseif vise.input.is_down("ALT") and key("K") then
         R.visible = not R.visible
         S.show_hud = true
     end
@@ -478,6 +489,14 @@ function O.input(me)
 end
 function O.panel(draw, text)
     local ev = D.campaign.event
+    local a = D.campaign.signal
+    if a and not R.visible and R.lastPos then
+        local q = if a.step == 3 then a.start else a.q
+        local label = if a.step == 2 then "ALT+R" elseif a.step == 3 then "Voltar" else calls[a.kind][1]
+        draw.round_rect(draw.width()-480,112,450,44,8,{8,19,22,0.85})
+        text(string.format("%s / %d m / %d s", label,near(q,R.lastPos),math.max(0,a.deadline-D.time)),
+            draw.width()-465,123,16,{238,218,170,1})
+    end
     if not R.visible then
         if ev and R.lastPos then
             local msg = string.format(
@@ -536,7 +555,7 @@ function O.panel(draw, text)
                 dot(t, 7, muted)
             end
         end
-        for _, b in D.bands or {} do
+        for _, b in (if R.hideBands then {} else D.bands or {}) do
             dot(b, 6, { 242, 83, 65, 1 })
         end
         if R.route then

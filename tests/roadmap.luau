@@ -21,7 +21,7 @@ do
         end,
     }
     press("K")
-    for i = 1, 11 do
+    for i = 1, 12 do
         assert(R.tab == i)
         assert(#rows() > 0)
         X.out.panel(draw, noop)
@@ -125,6 +125,6 @@ do
     X.out.succession(me)
     assert(v.ended and S.want_on == false)
     print(
-        "OK | 11 screens, 8 modes, 7 stages, 8 weather states, 13 events, expeditions, diplomacy, save pages, tracking, succession"
+        "OK | 12 screens, 8 modes, 7 stages, 8 weather states, 13 events, expeditions, diplomacy, save pages, tracking, succession"
     )
 end

@@ -27,6 +27,7 @@ function O.owns(ped)
     return false
 end
 function O.cleanup()
+    if O.clearScene then O.clearScene() end
     for _, set in { R.actors, R.enemies } do
         for _, a in set do
             removeActor(a)

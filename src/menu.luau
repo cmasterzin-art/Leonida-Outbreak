@@ -58,7 +58,7 @@ local commands = {
         function O.action(cmd)
             if cmd == "mode" then
                 local v = D.campaign
-                if S.on or v.ended or (v.mode == 3 and v.hardcore) then
+                if S.on or v.signal or v.ended or (v.mode == 3 and v.hardcore) then
                     toast("Desligue antes. Hardcore iniciado exige reinicio")
                     return
                 end
