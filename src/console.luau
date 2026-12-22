@@ -281,6 +281,9 @@ local function rows()
             end
         end)
     elseif R.tab == 10 then
+        row("Apenas comuns    " .. yes(v.classic), function()
+            v.classic = not v.classic
+        end)
         row("Ajustes aplicados no modo Sandbox")
         for _, it in
             {

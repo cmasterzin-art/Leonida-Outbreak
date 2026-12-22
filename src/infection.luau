@@ -1,4 +1,4 @@
-local types = { "stalker", "bloater", "hunter", "swimmer", "burner", "husk", "sleeper", "alpha" }
+local types = { "stalker", "bloater", "hunter", "swimmer", "burner", "husk", "sleeper", "alpha", "fresh", "decayed", "screamer", "armored", "crawler" }
 local body = { "cabeca", "tronco", "braco", "perna" }
 local function hurt(me, fraction)
     if S.max_health > 0 and not S.was_dead then
@@ -19,6 +19,10 @@ function O.variant()
     if v.mode == 5 then
         return "normal"
     end
+    if v.classic then return "normal" end
+    if rand() < 0.18 then
+        return if rand() < (8-v.stage)/8 then "fresh" else "decayed"
+    end
     if R.swimming and rand() < 0.6 then
         return "swimmer"
     end
@@ -28,6 +32,8 @@ function O.variant()
     return nil
 end
 function O.speed(k)
+    if k == "fresh" then return 0.96, 3 end
+    if k == "decayed" then return 0.35, 1 end
     if k == "hunter" or k == "swimmer" or k == "alpha" then
         return 1, 3
     end
@@ -78,12 +84,41 @@ local function search(h, q)
     call("TASK::CLEAR_PED_TASKS", "h,b->", h, true)
     ai("lure", "TASK::TASK_WANDER_IN_AREA", "h,v3,f32,f32,f32,b->", h, q.x, q.y, q.z, 3, 1, 2, false)
 end
+local function injuredLeg(h, z)
+    local _, hp = call("ENTITY::GET_ENTITY_HEALTH", "h->i32", h)
+    if type(hp) ~= "number" then return false end
+    local lost = (z.lastHp or hp) - hp
+    z.lastHp = hp
+    if lost <= 0 then return false end
+    local buf = buffer.create(8)
+    local _, got = call("PED::GET_PED_LAST_DAMAGE_BONE", "h,buf->b", h, buf)
+    if got ~= true then return false end
+    for _, bone in {"SKEL_L_Calf","SKEL_R_Calf","SKEL_L_Thigh","SKEL_R_Thigh"} do
+        local _, idx = call("ENTITY::GET_ENTITY_BONE_INDEX_BY_NAME","h,str->i32", h, bone)
+        if type(idx) == "number" and idx >= 0 and idx == buffer.readi32(buf,0) then
+            return true
+        end
+    end
+    return false
+end
 function O.track(h, z, me, d, x, y, height, mx, my, mz)
     local k = z.kind
     if S.clock < (z.watch or 0) then
         return z.sleeping == true
     end
     z.watch = S.clock + (if d > 40 then ({2.5,1.5,1.2,1})[D.campaign.profile] elseif d > 15 then 0.7 else 0.35)
+    if d < 28 and k ~= "crawler" and D.campaign.mode ~= 4 and injuredLeg(h,z) then
+        k, z.kind = "crawler", "crawler"
+        call("PED::SET_PED_MOVE_RATE_OVERRIDE","h,f32->",h,0.29)
+    end
+    if not z.aware and not z.siege and not z.quest and d > 5 and not z.lured_until
+        and R.scent and R.scentEnd > S.clock and near(R.scent,{x=x,y=y,z=height}) < 2.5 then
+        if z.fed ~= R.scentEnd then
+            z.fed, z.eating = R.scentEnd, S.clock + 5
+            call("TASK::CLEAR_PED_TASKS","h,b->",h,true)
+        end
+        if S.clock < z.eating then return true end
+    end
     local _, los = call("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,b,b->b", h, me, true, false)
     local vision = if S.night then C.SIGHT_NIGHT else C.SIGHT
     if D.bleed > 0 then
@@ -151,6 +186,10 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
         search(h, R.scent)
     end
     if z.aware then
+        if not z.warned and k == "fresh" then
+            z.warned = true
+            X.make_noise(x,y,height,18,me)
+        end
         z.seenAt = z.seenAt or S.clock
         if
             not z.siege

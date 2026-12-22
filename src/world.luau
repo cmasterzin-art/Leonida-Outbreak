@@ -39,6 +39,7 @@ local function bands(p, dt)
                 b.dir = math.atan2(dy, dx)
             end
             local speed = if S.night then 1.9 else 0.9
+            speed *= 1 + ((D.campaign.stage or 1) - 1) * 0.12
             b.x += math.cos(b.dir) * speed * step
             b.y += math.sin(b.dir) * speed * step
         end
