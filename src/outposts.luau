@@ -33,7 +33,7 @@ local function stationRows(row)
         record("Posto " .. #posts .. " | raio de 35 m")
     end)
     for i, q in posts do
-        row("Marcar posto " .. i .. " / reserva " .. q.food, function()
+        row("Marcar posto " .. i .. " / reserva " .. q.food .. " / energia " .. math.floor(q.power or 0), function()
             mark(q, "Posto " .. i)
         end)
     end

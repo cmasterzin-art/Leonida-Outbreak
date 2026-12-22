@@ -117,8 +117,10 @@ local function expedition(m, p)
 end
 local function social(me, p, dt)
     local v = D.campaign
-    if not S.night and count("solar") > 0 then
-        D.power = math.min(3600, D.power + dt * 2 * count("solar"))
+    if not S.night then
+        for _,b in D.builds do
+            if b.kind=="solar" and b.hp>0 and O.powerGrid(b)==D then D.power=math.min(3600,D.power+dt*2*(b.level or 1)) end
+        end
     end
     if S.resting and D.power > 0 and count("enfermaria") > 0 then
         D.infection = math.max(0, D.infection - dt)

@@ -73,6 +73,7 @@ local function clearProp(b)
     if not e then
         return
     end
+    O.navigation(b,e,true)
     if e.h and same(e.h, b) then
         call("OBJECT::DELETE_OBJECT", "buf->", handle_buf(e.h))
     end
@@ -89,6 +90,7 @@ local function stream(b, p)
         if same(e.h, b) then
             return
         end
+        O.navigation(b,e,true)
         R.props[b] = nil
         return
     end
@@ -99,11 +101,12 @@ local function stream(b, p)
         local h = find(b)
         if h then
             e.h = h
-            call("ENTITY::SET_ENTITY_HEADING", "h,f32->", h, b.angle)
+            call("ENTITY::SET_ENTITY_HEADING", "h,f32->", h, math.rad(b.angle))
             if not b.lift or b.lift == 0 then
                 call("ENTITY::PLACE_ENTITY_ON_GROUND_PROPERLY", "h,b->b", h, false)
             end
             call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", h, not b.open, true, false)
+            O.navigation(b,e)
             call("ENTITY::FREEZE_ENTITY_POSITION", "h,b->", h, true)
             call("STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED", "u64->", b.model)
         elseif S.clock - e.start > 12 then
@@ -149,27 +152,12 @@ local function construct(me, p, preview)
         return
     end
     local _, angle = call("ENTITY::GET_ENTITY_HEADING", "h->f32", me)
-    angle = ((angle or 0) + R.buildAngle) % 360
+    angle = (math.deg(angle or 0) + R.buildAngle) % 360
     if R.snap then
         x, y = math.round(x / 2.5) * 2.5, math.round(y / 2.5) * 2.5
         angle = math.round(angle / 15) * 15
     end
-    if R.align then
-        local nearest = 2.3
-        local targetX, targetY = x, y
-        for _, other in D.builds do
-            local rad = math.rad(other.angle or 0)
-            for _, sign in { -1, 1 } do
-                local sx = other.x + math.cos(rad) * 2.5 * sign
-                local sy = other.y + math.sin(rad) * 2.5 * sign
-                local distance = dist3(sx, sy, other.z, x, y, z - 0.85)
-                if distance < nearest then
-                    nearest, targetX, targetY, angle = distance, sx, sy, other.angle or 0
-                end
-            end
-        end
-        x, y = targetX, targetY
-    end
+    if R.align then x,y,angle=O.align(x,y,z-0.85+R.lift,angle,plan[2]) end
     z += R.lift
     local b = {
         lift = R.lift,
@@ -186,7 +174,7 @@ local function construct(me, p, preview)
     }
     local occupied = not O.buildZone(b) or not not find(b)
     for _, a in D.builds do
-        if near(a, b) < 1.6 then
+        if O.overlap(a,b) then
             occupied = true
         end
     end
@@ -194,8 +182,8 @@ local function construct(me, p, preview)
         local eligible = not occupied and D.materials + X.bag_count("rottami") >= cost
         if Debug.box then
             Debug.box(
-                { x, y, b.z + 0.65 },
-                { 2.4, 0.6, 1.3 },
+                { x, y, b.z + O.bounds(b.model)[3]/2 },
+                O.bounds(b.model),
                 { color = if eligible then "green" else "red", heading = angle, seconds = 0.13 }
             )
         end
@@ -241,6 +229,7 @@ local function interact(p, remove)
         b.open = not b.open
         local e = R.props[b]
         if e and same(e.h, b) then
+            O.navigation(b,e)
             call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", e.h, not b.open, true, false)
         end
         toast(if b.open then "Passagem livre" else "Passagem fechada")
@@ -253,7 +242,7 @@ local function interact(p, remove)
         end
     elseif b.kind == "gerador" then
         if take("tanica", 1) then
-            D.power += 300
+            O.powerGrid(b).power += 300
             give("tanica_vuota")
             toast("Gerador +5 min")
         else
@@ -301,12 +290,12 @@ local function defense(p, dt)
             if q then
                 for _, b in D.builds do
                     if
-                        (b.kind == "armadilha" or (b.kind == "eletrica" and D.power >= 10))
+                        (b.kind == "armadilha" or (b.kind == "eletrica" and O.powerGrid(b).power >= 10))
                         and b.hp > 0
                         and near(q, b) < 3
                     then
                         if b.kind == "eletrica" then
-                            D.power -= 10
+                            O.powerGrid(b).power -= 10
                         end
                         set_health(h, 0)
                         b.hp -= 1
@@ -389,7 +378,7 @@ local function sampleRows(row)
             return
         end
         for _, other in D.builds do
-            if near(b, other) < 1.6 then
+            if O.overlap(b,other) then
                 toast("Local ocupado")
                 return
             end
@@ -401,6 +390,7 @@ local function sampleRows(row)
         end
         D.materials = math.max(0, D.materials - b.cost)
         b.open = false
+        O.navigation(b,e)
         call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", e.h, true, true, false)
         table.insert(D.builds, b)
         R.sample = nil

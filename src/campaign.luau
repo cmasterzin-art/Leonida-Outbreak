@@ -305,7 +305,8 @@ end
 local function atRange(p, r)
     local a = rand() * math.pi * 2
     local x, y = p.x + r * math.cos(a), p.y + r * math.sin(a)
-    return { x = x, y = y, z = ground_z(x, y, p.z) or p.z }
+    local z=ground_z(x,y,p.z) or p.z
+    return O.safePoint(x,y,z) or {x=x,y=y,z=z}
 end
 local function daily(me, p, dt)
     local v = D.campaign

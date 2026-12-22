@@ -454,6 +454,7 @@ function O.campaign(me, p, dt)
     medicine(me, p, dt)
     social(me, p, dt)
     patrols(me, p)
+    O.postPower(p,dt)
     utilities()
     scenario(me, p, dt)
     signalTick(p, dt)
@@ -532,10 +533,10 @@ local function input(me)
     end
 end
 function O.lighting()
-    if D.power > 0 and S.in_safe then
+    if R.lastPos then
         local lit = 0
         for _, b in D.builds do
-            if b.hp > 0 and (b.kind == "vigia" or b.kind == "gerador" or b.kind == "comando") then
+            if b.hp > 0 and near(b,R.lastPos)<65 and O.powerGrid(b).power>0 and (b.kind == "vigia" or b.kind == "gerador" or b.kind == "comando") then
                 call(
                     "GRAPHICS::DRAW_LIGHT_WITH_RANGE",
                     "v3,i32,i32,i32,f32,f32->",
