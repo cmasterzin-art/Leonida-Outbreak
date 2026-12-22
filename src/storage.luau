@@ -20,6 +20,7 @@ local function unpackItems(s)
             )
         end
     end
+    assert(packItems(items) == s, "Inventario corrompido")
     return items
 end
 local function restorePages()
@@ -27,7 +28,10 @@ local function restorePages()
     if not v or not v.pages then
         return
     end
-    for name, n in v.pages do
+    assert(v.bank == 1 or v.bank == 2, "Banco invalido")
+    for _, name in {"garage", "depots", "fallen"} do
+        local n = v.pages[name]
+        assert(type(n) == "number" and n >= 0 and n <= 512 and n % 1 == 0, "Indice invalido")
         local data = {}
         for i = 1, n do
             local page = vise.storage.get("lo_" .. v.bank .. "_" .. name .. "_" .. i)
@@ -35,7 +39,9 @@ local function restorePages()
             for k, entry in page do
                 local box = entry.hold or entry
                 box.items = unpackItems(box.items)
-                data[if name == "fallen" then tonumber(k) else k] = entry
+                local id = if name == "fallen" then tonumber(k) else k
+                assert(id and not data[id], "Registro duplicado")
+                data[id] = entry
             end
         end
         v[name] = data
@@ -52,6 +58,7 @@ local function persist()
     snapshot.campaign = v
     v.pages = {}
     v.bank = if D.campaign.bank == 1 then 2 else 1
+    local writes = 0
     for name, limit in { garage = 24, depots = 180, fallen = 6 } do
         local page, n = {}, 0
         v.pages[name] = 0
@@ -62,6 +69,7 @@ local function persist()
             v.pages[name] += 1
             local key = "lo_" .. v.bank .. "_" .. name .. "_" .. v.pages[name]
             assert(vise.storage.set(key, page), "Sem espaco em " .. key)
+            writes += 1
             page, n = {}, 0
         end
         for k, item in v[name] do
@@ -81,13 +89,24 @@ local function persist()
         v[name] = nil
     end
     assert(vise.storage.set("outbreak1", snapshot), "Falha ao gravar a campanha")
-    D.campaign.bank = v.bank
+    D.campaign.bank, D.campaign.pages = v.bank, v.pages
+    R.writes = writes
+    if vise.storage.keys and vise.storage.remove then
+        for _, key in vise.storage.keys() do
+            local name, index = key:match("^lo_" .. v.bank .. "_(%a+)_(%d+)$")
+            if name and v.pages[name] and tonumber(index) > v.pages[name] then
+                vise.storage.remove(key)
+            end
+        end
+    end
 end
 function O.save()
+    if S.held then return false end
     local ok, err = pcall(persist)
     R.saveError = not ok
     if not ok then
         log(tostring(err))
         toast("Falha ao salvar. Consulte vise.log")
     end
+    return ok
 end

@@ -224,6 +224,7 @@ local function rows()
                 garage(me, i)
             end)
         end
+        registryRows(row)
     elseif R.tab == 7 then
         local f = v.fallen[#v.fallen]
         row("Setor    " .. groups[R.zone] .. "    Horda    " .. (R.nearest or 0) .. " m")
@@ -305,7 +306,25 @@ local function rows()
         end)
         row("Ticks/s    " .. (R.rate or "-") .. "    /    Pico ms    " .. (R.worst or "-"))
         row("Infectados    " .. S.alive_n .. "/" .. O.limit() .. "    Residentes    " .. #D.members)
+        local profiles = {"Economico", "Equilibrado", "Alto", "Extremo"}
+        row("Perfil    " .. profiles[v.profile] .. " / teto " .. O.limit(), function()
+            v.profile = nextOf(v.profile,profiles)
+        end)
+        row("Paginas gravadas " .. (R.writes or 0) .. " / falha " .. yes(R.saveError))
         if R.dev then
+            row("Restaurar necessidades", function()
+                S.hunger, S.thirst, S.fatigue = 100,100,0
+            end)
+            row("Adiantar expedicoes", function()
+                for _, person in D.members do
+                    if person.away then person.away = D.time end
+                end
+            end)
+            row("Reputacao local +10", function()
+                local town = v.towns[R.zone]
+                town.rep = math.min(100,town.rep+10)
+            end)
+            row("Limpar atores e objetos do Outbreak", O.cleanup)
             row("Avancar um dia", function()
                 D.time += 1200
                 advance()
@@ -338,11 +357,13 @@ local function rows()
 end
 function O.stop()
     unmark()
+    R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil,nil,nil,nil,nil
     R.visible, R.preview, R.dev = false, false, false
     R.lastLaw, R.civil, R.forced = nil, nil, nil
     R.nextCar, R.lastPos, R.car, R.scent = nil, nil, nil, nil
 end
 function O.restart()
+    R.links, R.registryFull, R.carIndex, R.bandTime = nil,nil,nil,nil
     initCampaign()
     advance()
 end

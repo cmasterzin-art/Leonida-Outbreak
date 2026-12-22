@@ -1,11 +1,10 @@
--- Vehicle state is indexed by model, like the upstream registered trunk.
 local function vehicle(h)
     local model = model_of(h)
     if not model then
         return
     end
-    local g = D.campaign.garage
-    if not g[model] then
+    local g = links()
+    if not g[h] or g[h].model ~= model then
         local _, boat = call("VEHICLE::IS_THIS_MODEL_A_BOAT", "u64->b", model)
         local _, class = call("VEHICLE::GET_VEHICLE_CLASS", "h->u32", h)
         local width = if boat
@@ -14,7 +13,8 @@ local function vehicle(h)
             then 10
             elseif class == 8 or class == 13 then 3
             else 6
-        g[model] = {
+        g[h] = {
+            model = model,
             battery = 100,
             body = 100,
             armor = 0,
@@ -25,14 +25,19 @@ local function vehicle(h)
             hold = { name = "Carga", w = width, h = 5, items = {} },
         }
     end
-    return g[model]
+    local c = g[h]
+    c.pos = point(h) or c.pos
+    c.seen = D.time
+    return c
 end
+O.vehicle = vehicle
 function O.motor(h, frac)
     local car = vehicle(h)
     if not car then
         return frac
     end
     R.car = car
+    if not car.id and not R.registryFull then R.registryFull = not pin(car) end
     local _, run = call("VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "h->b", h)
     local _, speed = call("ENTITY::GET_ENTITY_SPEED", "h->f32", h)
     local _, alarm = call("VEHICLE::IS_VEHICLE_ALARM_ACTIVATED", "h->b", h)
@@ -88,6 +93,7 @@ local function garage(me, cmd)
         return
     end
     local v = D.campaign
+    if not pin(c) then return end
     R.car = c
     if cmd == 1 then
         if vehicle_of(me) or driver_of(h) or is_my_car(h) or c.stripped then
@@ -137,6 +143,7 @@ local function garage(me, cmd)
                 return
             end
             S.fuel[h] = S.fuel[h] or { orig = level / cap }
+            c.fuel = result
             S.fuel[h].last = result
             if is_my_car(h) then
                 S.mycar_fuel = result
@@ -178,6 +185,12 @@ local function observeCars(me)
         return
     end
     R.nextCar = D.time + 5
+    for handle, c in links() do
+        if (not c.id and D.time - c.seen > 60) or model_of(handle) ~= c.model then
+            R.links[handle] = nil
+            R.registryFull = nil
+        end
+    end
     local h = X.nearest_car(me, 12)
     R.car = if h then vehicle(h) else nil
     if h and not driver_of(h) then

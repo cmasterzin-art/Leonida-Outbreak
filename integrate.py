@@ -23,7 +23,8 @@ def localize(s):
     s[5799]=''
     s[5827]='    act("lang","Idioma: PT-BR","Textos do Outbreak em portugues.","lang")'
     for n in range(5938,5944): s[n-1]=''
-    s[5937]='            toast("Leonida Outbreak 1.0.0 | PT-BR")'
+    version = (Path(__file__).parent/'VERSION').read_text().strip()
+    s[5937]=f'            toast("Leonida Outbreak {version} | PT-BR")'
 
 def integrate(s,after,replace):
     localize(s)
@@ -70,3 +71,9 @@ def integrate(s,after,replace):
     after(5801,'    X.out.captions(page)')
     after(5979,'                table.clear(S.shops)')
     after(2834,'    X.out.stop()')
+
+    # Personal stash follows explicit registration only. A second identical model
+    # must never inherit the personal fuel or the trunk automatically.
+    for i in range(5475,5479): line(i,'')
+    line(5472, '    if S.my_car == veh and model_of(veh) == S.my_car_model then')
+    after(5499,'    if veh ~= S.my_car then S.mycar_fuel = nil end')

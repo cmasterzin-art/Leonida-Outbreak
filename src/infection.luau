@@ -83,7 +83,7 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
     if S.clock < (z.watch or 0) then
         return z.sleeping == true
     end
-    z.watch = S.clock + (if d > 40 then 1.5 elseif d > 15 then 0.7 else 0.35)
+    z.watch = S.clock + (if d > 40 then ({2.5,1.5,1.2,1})[D.campaign.profile] elseif d > 15 then 0.7 else 0.35)
     local _, los = call("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,b,b->b", h, me, true, false)
     local vision = if S.night then C.SIGHT_NIGHT else C.SIGHT
     if D.bleed > 0 then

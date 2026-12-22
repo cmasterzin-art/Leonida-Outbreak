@@ -5,7 +5,7 @@ do
         X.out = O
         local function fresh()
             return {
-                schema = 1,
+                schema = 2,
                 infection = 0,
                 bleed = 0,
                 day = 0,
@@ -26,8 +26,16 @@ do
             }
         end
         local D: any = vise.storage.get("outbreak1")
-        if type(D) ~= "table" or D.schema ~= 1 then
+        if D == nil then
             D = fresh()
+        else
+            assert(type(D) == "table" and (D.schema == 1 or D.schema == 2), "Save incompativel. Preserve o JSON")
+            for k, value in fresh() do
+                if k ~= "schema" then
+                    assert(type(D[k]) == type(value), "Campo invalido: " .. k)
+                end
+            end
+            D.schema = 2
         end
         local R: any = {
             actors = {},

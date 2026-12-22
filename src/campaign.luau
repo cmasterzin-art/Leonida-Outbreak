@@ -77,6 +77,7 @@ local function initCampaign()
                 + i, owner = i }
         end
     end
+    v.profile = v.profile or 2
     R.selected, R.diplomat, R.tab, R.cursor = 1, 1, 1, 1
     R.buildAngle, R.lift, R.snap = 0, 0, false
     R.climate, R.sun, R.visible = 1, 0, false
@@ -150,7 +151,7 @@ function O.roads()
     return R.roads or 0
 end
 function O.limit()
-    return math.clamp(math.floor(C.MAX_ZOMBIES * (R.multiplier or 1)), 1, 30)
+    return math.clamp(math.floor(C.MAX_ZOMBIES * (R.multiplier or 1)), 1, ({6,12,20,30})[D.campaign.profile])
 end
 function O.needs()
     return D.campaign.factor
