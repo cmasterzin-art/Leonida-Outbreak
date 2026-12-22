@@ -12,9 +12,11 @@ Acompanhe o [estado e os impedimentos](PROGRESS.md), a [auditoria da base](docs/
 | 1.3 Home Sweet Home | Encaixe, amostra física, postos e serviços | Validar posicionamento, cerco e persistência em três postos |
 | 1.4 On The Road | Oficina, garagem e sobrevivência móvel | Recuperar veículos sem duplicação e testar embarcações |
 | 1.5 The Last Hope | Investigação do cais | Percorrer as decisões e testar os quatro epílogos |
-| 2.0 A New World | Atlas, economia, migração, legado e modos | Fechar pendências de conteúdo e validar desempenho em sessões prolongadas |
+| 2.0 A New World | Atlas, economia, migração, legado e modos | Validar a enciclopédia, a dificuldade e o desempenho em sessões prolongadas |
 
 ## Referência histórica
+
+As limitações a seguir descrevem a 1.0. Consulte [PROGRESS.md](PROGRESS.md) para o comportamento da candidata 2.0.0-rc.1.
 
 ## Escopo da versão 1.0.0
 

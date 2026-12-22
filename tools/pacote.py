@@ -27,7 +27,7 @@ def package(destination):
         for name, raw in files.items():
             archive.writestr(name if name == ANIM else "scripts/" + name, raw)
         for name in ("build.py", "integrate.py", "catalog.py", "VERSION", "TESTES.md", "PROGRESS.md",
-                     "docs/GUIA.md", "tools/campanhas.py"):
+                     "docs/GUIA.md", "tools/campanhas.py", "ROADMAP.md", "docs/AUDITORIA.md"):
             archive.write(ROOT / name, name)
         archive.writestr("instalar.py", f"""from build import ROOT, check, install, ANIM
 from pathlib import Path
@@ -44,7 +44,7 @@ install(Path(sys.argv[1]), files)
 Base Leonida Zombie 1.1.0 de RavnVarg (MrInvidioso/Leonida-Zombie).
 Montagem local de uso privado. Não redistribua o script ou os recursos.
 
-Extraia tudo em uma pasta separada. Use Python 3.10+ e VISE 0.9.1
+Extraia tudo em uma pasta separada. Use Python 3.10+ e VISE 0.9.1 com vise-vfs.asi
 já instalado no Vodka. Reserve uma cópia do save e do JSON, feche o jogo
 e abra o PowerShell na pasta extraída. Ajuste o caminho e execute
 

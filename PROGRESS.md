@@ -1,23 +1,27 @@
-# Leonida Outbreak • 2.0.0-dev.1
+# Leonida Outbreak • 2.0.0-rc.1
 
-**Estado de produção** | Build experimental montada e testada offline. Sem aprovação no jogo. A base de referência é d3766f7. Os sistemas de várias etapas convivem no branch de desenvolvimento. As etapas intermediárias não são versões estáveis.
+**Candidata para teste no GTA VI.** A branch `feature/outbreak-roadmap` reúne a evolução da referência `d3766f7`. O pacote local é privado. O aceite da versão estável depende da [matriz de campo](TESTES.md).
 
-## O que entrou e o que falta
+## Entregas e limites de operação
 
-| Frente | Implementado no branch | Pendências relevantes |
+| Marco | Implementação na candidata | O que validar no jogo |
 |---|---|---|
-| A1.01 a A1.08 | Auditoria, esquema 2, três slots externos, perfis, diagnóstico, veículos com IDs, gravação em dois bancos e testes | Validação de sessão no Windows, orçamento de CPU e memória, recuperação em falhas reais. As chaves da base são gravadas separadamente |
-| 1.1 | Fresh e Decayed, lesão na perna, reação ao ruído, pausa em cadáver, reanimação próxima, 15 combinações de cenário, 12 rotas, controle e atalhos | Crawler usa velocidade reduzida. Faltam animações específicas e cenas completas de acidentes. Os cenários reutilizam objetos. A navegação não garante que todo marcador seja alcançável |
-| 1.2 | Turnos, socorro em viagem, morador no destino, visitante, comércio local, pacto, trégua e rastreio com cão | A viagem entre pontos é simulada. Faltam grupos permanentes de facções, prisioneiros e guerras presenciais em escala maior |
-| 1.3 | Cinco projetos novos, encaixe por vizinho, amostra com modelo, três postos, energia e cuidados | Peças reutilizam modelos. Sem ajuste individual das malhas, redes elétricas por posto ou recálculo de navegação |
-| 1.4 | Vínculo manual, entrega em garagem, radiador, manutenção, cozinha e acampamento | Falta validar fila e identidade física. Comboios, blindagem visual e bases marítimas dedicadas seguem pendentes |
-| 1.5 | Cinco capítulos escritos, duas decisões por capítulo e quatro epílogos possíveis em jogo livre | Narrativa textual. Personagens com atuação física, gravações de voz e interiores próprios não estão incluídos |
-| 2.0 | Diretor opcional, sete setores, comércio e migração diários, memorial, semente regional, Atlas, oito modos adicionais | O Atlas resume o mundo. O catálogo JSON permite acrescentar rotas e cenários. Faltam enciclopédia completa e balanceamento de campanha. Validação final bloqueada pelo ambiente |
+| A1.01 a A1.08 | Auditoria, perfis, CPU e memória por script, três slots externos, ID de veículo e esquema 3 com dois bancos para campanha, mochila, abrigo e demais dados de sobrevivência | Migração de um save real, reinício, custo de gravar e desativação |
+| 1.1 | Fresh e Decayed, reação coletiva, lesão, reanimação, dois clipes próprios, 15 cenários, cinco deles com possibilidade de veículo avariado, 12 rotas e desvio de sinal | Postura, colisão, leitura do terreno, fila de criação, atalhos e controle |
+| 1.2 | Turnos, viagens, socorro, rastreio com cão, tratados, comércio, grupos por território, baixas persistentes, ofensivas e prisioneiros | Percurso do morador, reconhecimento dos aliados, combates e resgates |
+| 1.3 | 23 projetos, encaixe por medidas, teste de sobreposição, amostra, bloqueios dinâmicos de navegação, três postos com geração e consumo próprios | Dimensões, rotação, portões e desvio de pedestres após remontar |
+| 1.4 | Registro e entrega, manutenção, cozinha, até dois motoristas, grades laterais opcionais e base marítima com âncora, pesca e dessalinização | Identidade dos veículos, comboio, fixação visual e física dos barcos |
+| 1.5 | Cinco capítulos com escolhas, quatro finais, nove transmissões sintéticas em português com legendas, personagens e cinco cenários modulares | Volume, sincronização, presença dos personagens e continuidade após recarga |
+| 2.0 | Sete setores, comércio, migração, risco, economia regional por semente, diretor adaptativo, legado, 16 modos, Atlas e enciclopédia com 13 assuntos | Dificuldade percebida, rotas de travessia e estabilidade por perfil |
 
-## Resultados reproduzíveis
+As guarnições, viagens e disputas usam atores perto do jogador e simulação fora da área carregada. As construções, grades e ambientes dos capítulos usam objetos do catálogo do jogo. Os ambientes são montagens abertas temporárias, sem arquivos de interiores permanentes. As peças usam as dimensões informadas pelo motor, com medidas aproximadas enquanto o modelo carrega. Os bloqueios de navegação dependem das chamadas PATH do host.
 
-A montagem usa o código e a mídia verificados da base. A CLI Luau compila o script. O validador estrito do VISE 0.9.1 para GTA VI 1.0.2.1 não identificou erros nem avisos. O teste Python instala em diretório temporário e recupera uma cópia após corrupção. Não há GTA VI, Vodka nem runtime gráfico Windows neste ambiente Linux.
+A fila do VISE aceita ou recusa a criação de veículos sem devolver a identidade física. O mod observa o local e recusa candidatos ambíguos. Um carro avariado fica sob gestão do mundo. O vínculo após recarregar continua manual para proteger a carga de carros iguais. Distâncias, terreno e a disponibilidade dos modelos afetam o resultado.
 
-O teste Luau simula chamadas do motor. Ele cobre as 14 telas, as regras de modos, rádio, escolhas, carregamento durante uma missão, rejeição de versão futura e páginas ausentes ou parciais. A prova de capacidade cobre seis moradores, 20 construções e 48 carros. Outra prova cobre 500 locais, 35 carros e inventários paginados. O mock verifica nós por chave. Ele não reproduz o limite global em bytes do arquivo real. A sessão sintética executa 216 mil quadros com delta de 1/30 s e três desligamentos. A simulação regional testa 120 mudanças de dia separadamente.
+## Evidências offline
 
-O próximo marco de aprovação é a matriz de [testes de campo](TESTES.md) no host alvo. Não publique uma release estável enquanto houver pendências de conteúdo ou falhas críticas de integridade, instalação, navegação ou desempenho.
+- O script combinado compila com a CLI Luau e passa no validador estrito do VISE 0.9.1, perfil 1.0.2.1. O pacote instala 41 arquivos. Os dois clipes passam pela inspeção ZCD. Os nove WAV são PCM mono de 16 bits a 22.050 Hz.
+- A suíte testa 15 páginas, 16 modos, sete etapas, oito condições ambientais, 13 ocorrências, 12 rotas e quatro finais. Inclui recarga durante missão, migração dos esquemas 1 e 2, índice incompleto, versão futura, falha na gravação da mochila e interrupção antes da troca de banco.
+- O teste de capacidade preenche 767 locais com 24 itens por local e 48 veículos com 50 posições cada, além de seis moradores e 20 estruturas. O componente C++ ScriptStorage do VISE reabriu o JSON de aproximadamente 182 KB e rejeitou uma escrita acima de 256 KiB. O tamanho varia com o conteúdo.
+- A simulação executa 216 mil quadros a 30 Hz sintéticos e três ciclos de desligamento. O teste regional percorre 99 sementes por 180 dias. Dos 693 setores ao final, 198 ficaram com risco de até 70 e 495 acima de 70. Esse cenário usa as mesmas condições iniciais e nenhuma intervenção do jogador.
+- Quatro testes Python cobrem instalação, recuperação e validação dos slots, integridade do pacote e extensões do catálogo. As chamadas de jogo são simuladas. Nenhuma medição de FPS ou sessão de GTA VI foi realizada aqui.
