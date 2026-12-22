@@ -38,6 +38,9 @@ do
             if D.schema >= 2 then
                 assert(type(D.campaign) == "table" and type(D.campaign.pages) == "table", "Falta indice da campanha")
             end
+            if D.schema==3 then
+                assert(D.campaign.regionPage and type(D.campaign.entries)=="table","Indice regional incompleto")
+            end
             D.schema = 3
         end
         local R: any = {
@@ -171,7 +174,7 @@ do
                     set_health(me, math.max(hp_floor(), S.health - hit))
                 end
             end
-            if atHome and (count("gerador") + count("solar")) > 0 and D.power > 0 then
+            if atHome and (O.powered("gerador",D) or O.powered("solar",D)) then
                 D.power = math.max(0, D.power - dt)
                 -- Light sources are drawn locally by O.lighting.
             end
@@ -188,7 +191,7 @@ do
                     toast("Falta comida no abrigo")
                 end
                 if
-                    not (count("geladeira") > 0 and D.power > 0)
+                    not O.powered("geladeira")
                     and X.bag_count("snack") > 0
                     and rand() < 0.25
                 then

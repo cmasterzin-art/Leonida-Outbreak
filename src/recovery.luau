@@ -16,6 +16,7 @@ local function requestDelivery(me, p, id, c)
         or c.boat
         or not c.model
         or owned(id)
+        or R.wreck
         or R.delivery
         or S.interior ~= 0
         or vehicle_of(me)
@@ -48,8 +49,14 @@ local function requestDelivery(me, p, id, c)
     if not call("STREAMING::REQUEST_MODEL", "u64->", c.model) then
         return
     end
-    R.delivery =
-        { id = id, model = c.model, q = q, angle = math.atan2(-fx, fy), known = known, start = S.clock }
+    R.delivery = {
+        id = id,
+        model = c.model,
+        q = q,
+        angle = math.atan2(-fx, fy),
+        known = known,
+        start = S.clock,
+    }
     toast("Preparando entrega a 7 m")
 end
 local function deliveryTick(me, p)

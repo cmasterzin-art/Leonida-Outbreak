@@ -84,7 +84,14 @@ local function storyRows(row)
     else
         local function finish(label)
             v.ending = label
-            O.broadcast(({["Portas abertas"]=6,["A travessia"]=7,["Tratamento aberto"]=8,["Silencio no cais"]=9})[label])
+            O.broadcast(
+                ({
+                    ["Portas abertas"] = 6,
+                    ["A travessia"] = 7,
+                    ["Tratamento aberto"] = 8,
+                    ["Silencio no cais"] = 9,
+                })[label]
+            )
             record("Epilogo: " .. label)
         end
         row("Ficar e reconstruir / 2 moradores", function()

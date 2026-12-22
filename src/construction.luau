@@ -73,7 +73,7 @@ local function clearProp(b)
     if not e then
         return
     end
-    O.navigation(b,e,true)
+    O.navigation(b, e, true)
     if e.h and same(e.h, b) then
         call("OBJECT::DELETE_OBJECT", "buf->", handle_buf(e.h))
     end
@@ -90,7 +90,7 @@ local function stream(b, p)
         if same(e.h, b) then
             return
         end
-        O.navigation(b,e,true)
+        O.navigation(b, e, true)
         R.props[b] = nil
         return
     end
@@ -106,7 +106,7 @@ local function stream(b, p)
                 call("ENTITY::PLACE_ENTITY_ON_GROUND_PROPERLY", "h,b->b", h, false)
             end
             call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", h, not b.open, true, false)
-            O.navigation(b,e)
+            O.navigation(b, e)
             call("ENTITY::FREEZE_ENTITY_POSITION", "h,b->", h, true)
             call("STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED", "u64->", b.model)
         elseif S.clock - e.start > 12 then
@@ -119,7 +119,8 @@ local function stream(b, p)
             local ok, n =
                 call("VISE::_CREATE_OBJECT", "u64,v3,b->i32", b.model, b.x, b.y, b.z, false)
             e.queued = ok and n == 1
-            e.failed = not e.queued
+            -- The VISE queue is shared by sets, structures and armor panels.
+            e.failed = not ok or (n ~= 0 and n ~= 1) or (n == 0 and S.clock - e.start > 8)
         elseif S.clock - e.start > 8 then
             e.failed = true
         end
@@ -157,7 +158,9 @@ local function construct(me, p, preview)
         x, y = math.round(x / 2.5) * 2.5, math.round(y / 2.5) * 2.5
         angle = math.round(angle / 15) * 15
     end
-    if R.align then x,y,angle=O.align(x,y,z-0.85+R.lift,angle,plan[2]) end
+    if R.align then
+        x, y, angle = O.align(x, y, z - 0.85 + R.lift, angle, plan[2])
+    end
     z += R.lift
     local b = {
         lift = R.lift,
@@ -174,7 +177,7 @@ local function construct(me, p, preview)
     }
     local occupied = not O.buildZone(b) or not not find(b)
     for _, a in D.builds do
-        if O.overlap(a,b) then
+        if O.overlap(a, b) then
             occupied = true
         end
     end
@@ -182,7 +185,7 @@ local function construct(me, p, preview)
         local eligible = not occupied and D.materials + X.bag_count("rottami") >= cost
         if Debug.box then
             Debug.box(
-                { x, y, b.z + O.bounds(b.model)[3]/2 },
+                { x, y, b.z + O.bounds(b.model)[3] / 2 },
                 O.bounds(b.model),
                 { color = if eligible then "green" else "red", heading = angle, seconds = 0.13 }
             )
@@ -229,7 +232,7 @@ local function interact(p, remove)
         b.open = not b.open
         local e = R.props[b]
         if e and same(e.h, b) then
-            O.navigation(b,e)
+            O.navigation(b, e)
             call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", e.h, not b.open, true, false)
         end
         toast(if b.open then "Passagem livre" else "Passagem fechada")
@@ -290,7 +293,10 @@ local function defense(p, dt)
             if q then
                 for _, b in D.builds do
                     if
-                        (b.kind == "armadilha" or (b.kind == "eletrica" and O.powerGrid(b).power >= 10))
+                        (
+                            b.kind == "armadilha"
+                            or (b.kind == "eletrica" and O.powerGrid(b).power >= 10)
+                        )
                         and b.hp > 0
                         and near(q, b) < 3
                     then
@@ -378,7 +384,7 @@ local function sampleRows(row)
             return
         end
         for _, other in D.builds do
-            if O.overlap(b,other) then
+            if O.overlap(b, other) then
                 toast("Local ocupado")
                 return
             end
@@ -390,7 +396,7 @@ local function sampleRows(row)
         end
         D.materials = math.max(0, D.materials - b.cost)
         b.open = false
-        O.navigation(b,e)
+        O.navigation(b, e)
         call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", e.h, true, true, false)
         table.insert(D.builds, b)
         R.sample = nil

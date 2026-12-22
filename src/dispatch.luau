@@ -4,6 +4,7 @@ local function clearScene()
         clearProp(b)
     end
     R.scene = nil
+    O.cancelWreck()
 end
 function O.clearScene()
     clearScene()
@@ -22,11 +23,21 @@ local function scenery(q, index, p)
                 local plan = plans[scenes[index][i]]
                 table.insert(
                     R.scene,
-                    { x = x, y = q.y, z = z, model = plan[2], kind = plan[1], hp = 1, angle = 90, open = true }
+                    {
+                        x = x,
+                        y = q.y,
+                        z = z,
+                        model = plan[2],
+                        kind = plan[1],
+                        hp = 1,
+                        angle = 90,
+                        open = true,
+                    }
                 )
             end
         end
     end
+    O.wreck(q, index, p)
     for _, b in R.scene do
         stream(b, p)
     end
@@ -81,8 +92,14 @@ function O.dispatch(i, p, m)
         return false
     end
     local q = atRange(p, rand_int(80, 150))
-    local a = { kind = i, zone = R.zone, q = q, start = table.clone(p), step = 1, deadline = D.time
-        + 360 }
+    local a = {
+        kind = i,
+        zone = R.zone,
+        q = q,
+        start = table.clone(p),
+        step = 1,
+        deadline = D.time + 360,
+    }
     if m then
         a.resident = m.id
         m.away, m.distress = a.deadline + 5, true
@@ -107,7 +124,11 @@ local function signalTick(p, dt)
     if R.route ~= dest then
         mark(dest, def[1])
     end
-    scenery(a.q, def[3], p)
+    if not a.chapter then
+        scenery(a.q, def[3], p)
+    elseif D.campaign.scenery and a.step ~= 3 and S.interior == 0 then
+        O.wreck(a.q, def[3], p)
+    end
     if near(dest, p) > 10 then
         return
     end
@@ -194,11 +215,20 @@ local function radioRows(row)
                 return
             end
             if n == 0 then
+                O.cancelWreck()
                 a.step = 3
                 mark(a.start, "Volte ao ponto inicial")
             else
                 closeCall(true)
             end
+        end)
+    end
+    if a.step == 1 and not a.rerouted then
+        row("Local inacessivel / buscar alternativa", function(_, p)
+            local q = atRange(p, 90)
+            clearScene()
+            a.q, a.rerouted = q, true
+            mark(q, def[1])
         end)
     end
     row("Abandonar (-5 reputacao)", function()

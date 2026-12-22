@@ -73,10 +73,15 @@ local function registryRows(row)
         end
         record("Veiculo recuperado " .. id)
     end)
+    O.convoyRow(row, id, saved)
     row("Entrega experimental a 7 m / garagem", function(me, p)
         O.requestDelivery(me, p, id, saved)
     end)
     row("Favorito: " .. (saved.favorite and "sim" or "nao"), function()
+        if O.inFleet(saved) then
+            toast("Dispense o motorista ou solte a ancora")
+            return
+        end
         saved.favorite = not saved.favorite
     end)
     row("Marcar ultima posicao", function()

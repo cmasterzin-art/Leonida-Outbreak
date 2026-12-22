@@ -27,7 +27,10 @@ function O.owns(ped)
     return false
 end
 function O.cleanup()
-    if O.stopCinema then O.stopCinema() end
+    if O.stopCinema then
+        O.stopCinema()
+    end
+    O.stopFleet()
     O.clearFront()
     cancelSample()
     if O.clearScene then
@@ -179,10 +182,18 @@ local function community(me, p, dt)
             continue
         end
         if not a then
+            local origin = target
+            if m.departure and m.destination and m.away and not m.distress then
+                local fraction = clamp(1 - (m.away - D.time) / 90, 0, 1)
+                local x = m.departure.x + (target.x - m.departure.x) * fraction
+                local y = m.departure.y + (target.y - m.departure.y) * fraction
+                origin = O.safePoint(x, y, target.z)
+                    or (if fraction < 0.5 then m.departure else target)
+            end
             a = X.npc_new({
-                x = target.x + 4 * math.cos(i),
-                y = target.y + 4 * math.sin(i),
-                z = target.z,
+                x = origin.x + 4 * math.cos(i),
+                y = origin.y + 4 * math.sin(i),
+                z = origin.z,
                 name = "Base",
             }, m.name)
             a.model = m.model
@@ -212,6 +223,21 @@ local function community(me, p, dt)
                     if shooting then
                         X.make_noise(q.x, q.y, q.z, 70, me)
                     end
+                elseif m.away and near(q, target) > 4 then
+                    ai(
+                        "lure",
+                        "TASK::TASK_WANDER_IN_AREA",
+                        "h,v3,f32,f32,f32,b->",
+                        a.ped,
+                        target.x,
+                        target.y,
+                        target.z,
+                        3,
+                        1,
+                        2,
+                        false
+                    )
+                    a.nextOrder = S.clock + 10
                 elseif O.duty(m) == "Patrulhar" and S.safe then
                     ai(
                         "lure",
@@ -262,7 +288,16 @@ local function raid(p)
 end
 local function factions(me, p, dt)
     D.patrol -= dt
-    if D.patrol <= 0 and not S.siege and not S.horde and not S.in_safe and S.interior == 0 then
+    if
+        D.patrol <= 0
+        and not D.campaign.event
+        and not D.campaign.signal
+        and not (R.front and R.front.battle)
+        and not S.siege
+        and not S.horde
+        and not S.in_safe
+        and S.interior == 0
+    then
         D.patrol = 300 + rand() * 180
         if D.campaign.mode ~= 12 and rand() < 0.5 + D.reputation / 200 then
             D.rations += 2

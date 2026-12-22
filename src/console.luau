@@ -13,6 +13,7 @@ local tabs = {
     "Radio",
     "Arquivo do cais",
     "Atlas",
+    "Enciclopedia",
 }
 local function yes(b)
     return if b then "sim" else "nao"
@@ -239,7 +240,7 @@ local function rows()
             end)
         end
         societyRows(row, t)
-        O.frontRows(row,t)
+        O.frontRows(row, t)
     elseif R.tab == 6 then
         if c then
             row(string.format("Motor %d   Bateria %d   Pneus %d", c.engine, c.battery, c.tires))
@@ -272,6 +273,7 @@ local function rows()
         end
         registryRows(row)
         roadRows(row)
+        O.fleetRows(row)
     elseif R.tab == 7 then
         local f = v.fallen[#v.fallen]
         row("Setor    " .. groups[R.zone] .. "    Horda    " .. (R.nearest or 0) .. " m")
@@ -356,6 +358,8 @@ local function rows()
             v.defense = not v.defense
             advance()
         end)
+    elseif R.tab == 15 then
+        O.guideRows(row)
     elseif R.tab == 14 then
         atlasRows(row)
     elseif R.tab == 13 then
@@ -372,6 +376,16 @@ local function rows()
         row("Perfil    " .. profiles[v.profile] .. " / teto " .. O.limit(), function()
             v.profile = nextOf(v.profile, profiles)
         end)
+        if R.cpu then
+            row(
+                string.format(
+                    "CPU %.2f ms / %.1f MiB / economia %s",
+                    R.cpu,
+                    R.ram / 1024,
+                    yes(R.economy)
+                )
+            )
+        end
         if R.tickUs then
             row("Host VISE / ultimo tick " .. R.tickUs .. " us / chaves " .. R.keyCount)
         end
@@ -455,13 +469,14 @@ function O.campaign(me, p, dt)
     medicine(me, p, dt)
     social(me, p, dt)
     patrols(me, p)
-    O.frontTick(me,p)
-    O.postPower(p,dt)
+    O.frontTick(me, p)
+    O.postPower(p, dt)
     utilities()
     scenario(me, p, dt)
     signalTick(p, dt)
     exploration(p)
-    O.cinema(me,p)
+    O.cinema(me, p)
+    O.fleetTick(me, p)
     deliveryTick(me, p)
     observeCars(me)
     remnants(p)
@@ -519,7 +534,9 @@ local function input(me)
         local p = point(me)
         if p then
             list[R.cursor].run(me, p)
-            save_state()
+            if R.tab ~= 15 then
+                save_state()
+            end
             if R.manualSave and not R.saveError and not S.held then
                 toast("Progresso enviado ao VISE")
             end
@@ -538,7 +555,12 @@ function O.lighting()
     if R.lastPos then
         local lit = 0
         for _, b in D.builds do
-            if b.hp > 0 and near(b,R.lastPos)<65 and O.powerGrid(b).power>0 and (b.kind == "vigia" or b.kind == "gerador" or b.kind == "comando") then
+            if
+                b.hp > 0
+                and near(b, R.lastPos) < 65
+                and O.powerGrid(b).power > 0
+                and (b.kind == "vigia" or b.kind == "gerador" or b.kind == "comando")
+            then
                 call(
                     "GRAPHICS::DRAW_LIGHT_WITH_RANGE",
                     "v3,i32,i32,i32,f32,f32->",
@@ -583,7 +605,7 @@ function O.input(me)
     end
 end
 function O.panel(draw, text)
-    O.subtitle(draw,text)
+    O.subtitle(draw, text)
     local ev = D.campaign.event
     local a = D.campaign.signal
     if a and not R.visible and R.lastPos then

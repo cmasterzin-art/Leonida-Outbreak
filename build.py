@@ -22,6 +22,14 @@ def get(url):
     with urllib.request.urlopen(url, timeout=90) as resp:
         return resp.read()
 
+def fragment(name):
+    # Preserve line numbers and stay within the 512 KiB source budget.
+    code = (ROOT / 'src' / f'{name}.luau').read_text(encoding='utf8')
+    if re.search(r'\[=*\[|`|\\(?:z|\n)', code):
+        return code
+    return re.sub(r'(?m)^(?:    )+', lambda m: '\t' * (len(m[0]) // 4), code)
+
+
 def compose(source):
     s = check(source.replace(b'\r\n', b'\n'), SOURCE).decode().split('\n')
     # Line numbers refer only to the locked upstream revision. Never apply to other sources.
@@ -57,8 +65,8 @@ def compose(source):
     after(2834,'    if X.out then X.out.cleanup() end\n    S.outDamage=false\n    S.last_hp=nil')
     after(3371,'        X.out.treat(id)')
     replace(4369,'return S.resting','return X.out.bench() or S.resting')
-    after(5777,catalog(ROOT/'content')+'\n'+'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
-                          ['survival','world','infrastructure','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','cinema','fronts','console','menu']))
+    after(5777,catalog(ROOT/'content')+'\n'+'\n'.join(fragment(name) for name in
+                          ['survival','world','infrastructure','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','cinema','fleet','fronts','guide','console','menu']))
     for n in [5792,5793,5797,5798]:
         s[n-1]=''
     after(5801,'    X.out.labels(page)')
@@ -132,6 +140,8 @@ def install(target, files):
             raise ValueError(f'Instale VISE 0.9.1 primeiro. Ausente: {path}')
     if (scripts/'leonida_zombie.luau').exists():
         raise ValueError('Desative a base independente antes de instalar Outbreak.')
+    if ANIM in files and not (target/"plugins/vise-vfs.asi").is_file():
+        print("Aviso: vise-vfs.asi ausente. Clipes personalizados dependem desse plugin.")
     cfg=ini.read_text(encoding='utf-8-sig')
     for key,value in [('max_source_bytes',524288),('max_storage_bytes',262144)]:
         pat=r'(?im)^'+key+r'\s*=\s*(\d+)[^\n]*'

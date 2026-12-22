@@ -118,6 +118,7 @@ local function initCampaign()
         assert(
             a.kind >= 1
                 and calls[a.kind]
+                and (not a.chapter or (a.chapter == (v.chapter or 0) + 1 and a.chapter <= 5))
                 and a.step >= 1
                 and a.step <= 3
                 and v.towns[a.zone]
@@ -216,7 +217,7 @@ function O.limit()
     return math.clamp(
         math.floor(C.MAX_ZOMBIES * (R.multiplier or 1) * (D.campaign.pressure or 1)),
         1,
-        ({ 6, 12, 20, 30 })[D.campaign.profile]
+        if R.economy then 6 else ({ 6, 12, 20, 30 })[D.campaign.profile]
     )
 end
 function O.needs()
@@ -241,16 +242,22 @@ end
 function O.stash()
     local v = D.campaign
     for id, entry in S.shops do
-        v.depots[tostring(id)] = { items = entry.box.items, visited = D.time }
+        v.depots[tostring(id)] = { packed = packItems(entry.box.items) }
+        if entry.box ~= S.box then
+            S.shops[id] = nil
+        end
     end
 end
 function O.depot(t)
     local v = D.campaign
     local key = tostring(t.idx)
     local old = v.depots[key]
+    if S.shops[t.idx] then
+        return true
+    end
     if old then
-        S.shops[t.idx] =
-            { t = S.clock, box = { name = t.place.name, w = 6, h = 4, items = old.items } }
+        local items = if old.packed then unpackItems(old.packed) else old.items
+        S.shops[t.idx] = { t = S.clock, box = { name = t.place.name, w = 6, h = 4, items = items } }
         return true
     end
     if t.idx % 7 == 0 and not take("attrezzi", 1) and not take("rottami", 2) then
@@ -265,6 +272,9 @@ function O.remaining(idx)
         return #entry.box.items > 0
     end
     local d = D.campaign.depots[tostring(idx)]
+    if d and d.packed then
+        return #d.packed > 1
+    end
     return not d or #d.items > 0
 end
 function O.enrich(box, place)
@@ -305,8 +315,8 @@ end
 local function atRange(p, r)
     local a = rand() * math.pi * 2
     local x, y = p.x + r * math.cos(a), p.y + r * math.sin(a)
-    local z=ground_z(x,y,p.z) or p.z
-    return O.safePoint(x,y,z) or {x=x,y=y,z=z}
+    local z = ground_z(x, y, p.z) or p.z
+    return O.safePoint(x, y, z) or { x = x, y = y, z = z }
 end
 local function daily(me, p, dt)
     local v = D.campaign
@@ -325,9 +335,30 @@ local function daily(me, p, dt)
     end
     if not v.origin then
         v.origin = table.clone(p)
+        local used = {}
         for i, t in v.towns do
             local a = 2 * math.pi * i / #groups
             t.x, t.y, t.z = p.x + math.cos(a) * 850, p.y + math.sin(a) * 850, p.z
+            local best, score = nil, 1200
+            for _, loc in PLACES do
+                local d = near(t, loc)
+                if loc.z and d < score and near(loc, p) > 230 then
+                    local spaced = true
+                    for _, other in used do
+                        if near(loc, other) < 230 then
+                            spaced = false
+                            break
+                        end
+                    end
+                    if spaced then
+                        best, score = loc, d
+                    end
+                end
+            end
+            if best then
+                t.x, t.y, t.z = best.x, best.y, best.z
+            end
+            table.insert(used, t)
         end
     end
     local best = math.huge
@@ -345,9 +376,13 @@ local function daily(me, p, dt)
         local a = rand_int(1, #groups)
         local b = a % #groups + 1
         local t, u = v.towns[a], v.towns[b]
-        if D.day >= 16 then
-            if v.patrols and v.mode~=12 and (t.rep< -10 or u.rep< -10) then
-                O.frontStart(a,u.owner)
+        if
+            D.day >= 16
+            and not (t.camp and (t.camp.battle or t.camp.captive))
+            and not (u.camp and (u.camp.battle or u.camp.captive))
+        then
+            if v.patrols and v.mode ~= 12 and (t.rep < -10 or u.rep < -10) then
+                O.frontStart(a, u.owner)
             elseif t.rep < -10 or u.rep < -10 then
                 local winner, loser = t, u
                 if u.pop + u.stock > t.pop + t.stock then

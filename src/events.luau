@@ -106,7 +106,13 @@ local function scenario(me, p, dt)
     end
     local e = v.event
     if not e then
-        if D.time >= v.nextEvent and not S.siege and not S.horde then
+        if
+            D.time >= v.nextEvent
+            and not S.siege
+            and not S.horde
+            and #R.enemies == 0
+            and not (R.front and R.front.battle)
+        then
             local t = v.towns[v.towns[R.zone].owner]
             incident(if t.rep < 0 and rand() < 0.4 then 7 else rand_int(1, #incidents), p)
         end

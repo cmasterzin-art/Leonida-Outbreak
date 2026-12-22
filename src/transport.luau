@@ -59,6 +59,13 @@ function O.motor(h, frac)
     local distance = if type(speed) == "number" then math.abs(speed) else 0
     local _, bodyHP = call("VEHICLE::GET_VEHICLE_BODY_HEALTH", "h->f32", h)
     local _, engine = call("VEHICLE::GET_VEHICLE_ENGINE_HEALTH", "h->f32", h)
+    -- Host profiles expose either normalised health or thousandths.
+    if type(bodyHP) == "number" and bodyHP <= 1 then
+        bodyHP *= 1000
+    end
+    if type(engine) == "number" and engine <= 1 then
+        engine *= 1000
+    end
     if type(bodyHP) == "number" and car.prev and bodyHP < car.prev then
         local damage = (car.prev - bodyHP) / 10
         car.body = math.max(0, car.body - math.max(0, damage - car.armor))
@@ -80,8 +87,7 @@ function O.motor(h, frac)
     car.heatAt = S.clock
     car.heat = clamp(
         (car.heat or 0)
-            + elapsed
-                * (if distance > 35 then (if car.radiator then 0.18 else 0.65) else -1.5),
+            + elapsed * (if distance > 35 then (if car.radiator then 0.18 else 0.65) else -1.5),
         0,
         100
     )
@@ -121,7 +127,14 @@ local function garage(me, cmd)
     end
     R.car = c
     if cmd == 1 then
-        if vehicle_of(me) or driver_of(h) or is_my_car(h) or c.stripped then
+        if
+            vehicle_of(me)
+            or driver_of(h)
+            or is_my_car(h)
+            or c.stripped
+            or O.inFleet(c)
+            or c.haven
+        then
             toast("Escolha outro veiculo vazio")
             return
         end
@@ -148,6 +161,10 @@ local function garage(me, cmd)
             toast("Reparo completo")
         end
     elseif cmd == 3 then
+        if c.armor >= 100 or c.stripped then
+            toast("Blindagem indisponivel")
+            return
+        end
         if D.materials < 4 then
             toast("Precisa de quatro sucatas")
             return

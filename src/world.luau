@@ -4,14 +4,11 @@ local function bands(p, dt)
     if #D.bands == 0 then
         for i = 1, 5 do
             local a = i * 1.256637
-            table.insert(
-                D.bands,
-                {
-                    x = p.x + math.cos(a) * (155 + i * 47),
-                    y = p.y + math.sin(a) * (155 + i * 47),
-                    dir = a + 1.8,
-                }
-            )
+            table.insert(D.bands, {
+                x = p.x + math.cos(a) * (155 + i * 47),
+                y = p.y + math.sin(a) * (155 + i * 47),
+                dir = a + 1.8,
+            })
         end
     end
     R.bandTime = (R.bandTime or 0) + dt
@@ -123,6 +120,31 @@ function O.sample(dt)
     R.total += dt
     R.peak = math.max(R.peak, dt)
     if R.total >= 30 then
+        if vise.perf and vise.perf.stats then
+            local ok, snapshot = pcall(vise.perf.stats)
+            if ok and snapshot then
+                for _, stat in snapshot.scripts or {} do
+                    if stat.name:lower():find("leonida_outbreak", 1, true) then
+                        R.cpu, R.ram = stat.avg_ms, stat.memory_kb
+                        if R.cpu > 2 or R.ram > 12288 then
+                            R.economy = true
+                        elseif R.cpu < 1.3 and R.ram < 10240 then
+                            R.economy = false
+                        end
+                        log(
+                            string.format(
+                                "CPU %.2f ms / max %.2f ms / %.0f KiB / economia %s",
+                                R.cpu,
+                                stat.max_ms,
+                                R.ram,
+                                tostring(R.economy)
+                            )
+                        )
+                        break
+                    end
+                end
+            end
+        end
         if vise.stats then
             local ok, stats = pcall(vise.stats)
             if ok and stats then

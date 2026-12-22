@@ -33,9 +33,17 @@ local function stationRows(row)
         record("Posto " .. #posts .. " | raio de 35 m")
     end)
     for i, q in posts do
-        row("Marcar posto " .. i .. " / reserva " .. q.food .. " / energia " .. math.floor(q.power or 0), function()
-            mark(q, "Posto " .. i)
-        end)
+        row(
+            "Marcar posto "
+                .. i
+                .. " / reserva "
+                .. q.food
+                .. " / energia "
+                .. math.floor(q.power or 0),
+            function()
+                mark(q, "Posto " .. i)
+            end
+        )
     end
     row("Depositar 2 provisoes no posto", function(_, p)
         local _, q = localPost(p)
@@ -84,10 +92,15 @@ local function utilities()
         v.water -= 2
         D.rations += 3
     end
-    if count("purificador") > 0 and D.power >= 15 and v.water >= 1 then
-        v.water -= 1
-        D.power -= 15
-        v.clean = math.min(12, (v.clean or 0) + 1)
+    for _, b in D.builds do
+        if b.kind == "purificador" and b.hp > 0 and v.water >= 1 and (v.clean or 0) < 12 then
+            local grid = O.powerGrid(b)
+            if grid.power >= 15 then
+                v.water -= 1
+                grid.power -= 15
+                v.clean = (v.clean or 0) + 1
+            end
+        end
     end
     if count("quarentena") > 0 then
         for _, m in D.members do

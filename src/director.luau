@@ -6,8 +6,15 @@ local function regionDay(v)
         local roll = (seed * 37 + i * 17 + D.day * 13) % 11
         local need = math.ceil(t.pop / 4)
         local production = if roll < 3 then 1 else 2 + roll % 4
+        if t.stock < 6 and t.pop <= 8 then
+            production += 1
+        end
         t.stock = clamp(t.stock + production - need, 0, 90)
-        local delta = if t.stock == 0 then 9 elseif t.stock > 20 then -3 else 2
+        local delta = if t.stock == 0
+            then 9
+            elseif t.stock > 20 then -6
+            elseif t.stock >= 10 then -3
+            else 2
         t.risk = clamp((t.risk or 15) + delta + v.stage - 3, 0, 100)
         local nextTown = v.towns[i % #v.towns + 1]
         if t.stock > 12 and nextTown.stock < 5 and t.rep >= 0 and nextTown.rep >= 0 then
@@ -32,6 +39,9 @@ local function director(p)
         local t = v.towns[R.zone]
         local distress = D.infection / 100 + D.bleed / 10 + S.fatigue / 200
         local pressure = 0.85 + (t.risk or 0) / 200 + D.noise / 300 - distress / 2
+        if v.signal or v.event or S.siege or #R.enemies > 0 then
+            pressure -= 0.2
+        end
         v.pressure = if v.adaptive then clamp(pressure, 0.55, 1.55) else 1
         v.assess = D.time + 20
     end
@@ -44,6 +54,8 @@ local function director(p)
         v.mode == 13
         and S.night
         and D.day % 7 == 0
+        and not v.event
+        and not v.signal
         and v.bloodDay ~= D.day
         and not S.siege
         and not S.horde

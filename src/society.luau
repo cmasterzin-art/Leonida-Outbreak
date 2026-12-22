@@ -38,7 +38,7 @@ local function shift(m)
     end
     if job == "Descanso" then
         m.morale = math.min(100, m.morale + 2 + count("cama"))
-    elseif job == "Tratamento" and D.power >= 10 then
+    elseif job == "Tratamento" and D.power >= 10 and O.powered("enfermaria", D) then
         m.infection = math.max(0, m.infection - 15)
         D.power -= 10
     elseif job == "Enfermaria" and m.inventory.meds > 0 then
@@ -113,6 +113,8 @@ local function patrols(me, p)
     elseif
         v.mode ~= 12
         and v.patrols
+        and not (R.front and R.front.battle)
+        and #R.enemies == 0
         and D.time >= (v.patrolAt or 60)
         and S.interior == 0
         and not S.in_safe

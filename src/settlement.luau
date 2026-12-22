@@ -68,6 +68,7 @@ local function assign(m)
     if table.find({ 5, 6, 7, 11 }, m.order) then
         m.away = D.time + 90
         if D.campaign.patrols and R.lastPos then
+            m.departure = table.clone(R.lastPos)
             m.destination = atRange(R.lastPos, 70)
         end
         record(m.name .. " partiu em expedicao")
@@ -76,7 +77,7 @@ local function assign(m)
     end
 end
 local function expedition(m, p)
-    m.away, m.destination = nil, nil
+    m.away, m.destination, m.departure = nil, nil, nil
     if rand() * 100 > m.skill + 38 then
         if not m.distress and O.dispatch(12, p, m) then
             return
@@ -118,11 +119,13 @@ end
 local function social(me, p, dt)
     local v = D.campaign
     if not S.night then
-        for _,b in D.builds do
-            if b.kind=="solar" and b.hp>0 and O.powerGrid(b)==D then D.power=math.min(3600,D.power+dt*2*(b.level or 1)) end
+        for _, b in D.builds do
+            if b.kind == "solar" and b.hp > 0 and O.powerGrid(b) == D then
+                D.power = math.min(3600, D.power + dt * 2 * (b.level or 1))
+            end
         end
     end
-    if S.resting and D.power > 0 and count("enfermaria") > 0 then
+    if S.resting and O.powered("enfermaria", D) then
         D.infection = math.max(0, D.infection - dt)
     end
     if D.time >= (v.nextCrop or 240) then
