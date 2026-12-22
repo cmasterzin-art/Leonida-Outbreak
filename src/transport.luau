@@ -1,11 +1,10 @@
--- Vehicle state is indexed by model, like the upstream registered trunk.
 local function vehicle(h)
     local model = model_of(h)
     if not model then
         return
     end
-    local g = D.campaign.garage
-    if not g[model] then
+    local g = links()
+    if not g[h] or g[h].model ~= model then
         local _, boat = call("VEHICLE::IS_THIS_MODEL_A_BOAT", "u64->b", model)
         local _, class = call("VEHICLE::GET_VEHICLE_CLASS", "h->u32", h)
         local width = if boat
@@ -14,7 +13,8 @@ local function vehicle(h)
             then 10
             elseif class == 8 or class == 13 then 3
             else 6
-        g[model] = {
+        g[h] = {
+            model = model,
             battery = 100,
             body = 100,
             armor = 0,
@@ -25,7 +25,50 @@ local function vehicle(h)
             hold = { name = "Carga", w = width, h = 5, items = {} },
         }
     end
-    return g[model]
+    local c = g[h]
+    c.pos = point(h) or c.pos
+    c.seen = D.time
+    return c
+end
+O.vehicle = vehicle
+function O.protectedCar(h)
+    local c = links()[h]
+    return c and c.id and same(h, c)
+end
+function O.savedFuel(h)
+    local c = links()[h]
+    if c and c.id and c.model == model_of(h) then
+        return c.fuel
+    end
+    return nil
+end
+function O.refueled(h, frac)
+    local c = vehicle(h)
+    if c then
+        if not c.id then
+            pin(c)
+        end
+        c.fuel = clamp(frac, 0, 1)
+    end
+    if is_my_car(h) then
+        S.mycar_fuel = frac
+    end
+end
+function O.applyFuel(h, frac)
+    local cap, level = X.petrol(h)
+    local prior = S.fuel[h]
+    if X.set_fuel(h, frac) then
+        if not prior and cap and cap > 0 and level then
+            prior = { orig = level / cap }
+            S.fuel[h] = prior
+        end
+        if prior then
+            prior.last = frac
+        end
+        if is_my_car(h) then
+            S.mycar_fuel = frac
+        end
+    end
 end
 function O.motor(h, frac)
     local car = vehicle(h)
@@ -33,6 +76,13 @@ function O.motor(h, frac)
         return frac
     end
     R.car = car
+    if car.stripped then
+        call("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", h, false, true, true)
+        return frac
+    end
+    if not car.id and not R.registryFull then
+        R.registryFull = not pin(car)
+    end
     local _, run = call("VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "h->b", h)
     local _, speed = call("ENTITY::GET_ENTITY_SPEED", "h->f32", h)
     local _, alarm = call("VEHICLE::IS_VEHICLE_ALARM_ACTIVATED", "h->b", h)
@@ -42,6 +92,13 @@ function O.motor(h, frac)
     local distance = if type(speed) == "number" then math.abs(speed) else 0
     local _, bodyHP = call("VEHICLE::GET_VEHICLE_BODY_HEALTH", "h->f32", h)
     local _, engine = call("VEHICLE::GET_VEHICLE_ENGINE_HEALTH", "h->f32", h)
+    -- Host profiles expose either normalised health or thousandths.
+    if type(bodyHP) == "number" and bodyHP <= 1 then
+        bodyHP *= 1000
+    end
+    if type(engine) == "number" and engine <= 1 then
+        engine *= 1000
+    end
     if type(bodyHP) == "number" and car.prev and bodyHP < car.prev then
         local damage = (car.prev - bodyHP) / 10
         car.body = math.max(0, car.body - math.max(0, damage - car.armor))
@@ -59,7 +116,16 @@ function O.motor(h, frac)
             car.tires = 0
         end
     end
-    car.engine = math.max(0, car.engine - distance / 1700)
+    local elapsed = math.clamp(S.clock - (car.heatAt or S.clock), 0, 5)
+    car.heatAt = S.clock
+    car.heat = clamp(
+        (car.heat or 0)
+            + elapsed * (if distance > 35 then (if car.radiator then 0.18 else 0.65) else -1.5),
+        0,
+        100
+    )
+    local hot = if car.heat > 85 then elapsed * 0.4 else 0
+    car.engine = math.max(0, car.engine - distance / 1700 - hot)
     car.leak = if car.body < 40 then 0.002 else 0
     if car.leak > 0 or distance > 1 then
         local level =
@@ -76,7 +142,8 @@ function O.motor(h, frac)
 end
 function O.fix(h)
     local c = vehicle(h)
-    if c then
+    if c and not c.stripped then
+        c.heat = 0
         c.body, c.engine, c.tires, c.battery, c.leak, c.prev = 100, 100, 100, 100, 0, nil
     end
 end
@@ -88,9 +155,23 @@ local function garage(me, cmd)
         return
     end
     local v = D.campaign
+    if not pin(c) then
+        return
+    end
     R.car = c
+    if c.stripped and cmd ~= 5 then
+        toast("Veiculo desmontado")
+        return
+    end
     if cmd == 1 then
-        if vehicle_of(me) or driver_of(h) or is_my_car(h) or c.stripped then
+        if
+            vehicle_of(me)
+            or driver_of(h)
+            or is_my_car(h)
+            or c.stripped
+            or O.inFleet(c)
+            or c.haven
+        then
             toast("Escolha outro veiculo vazio")
             return
         end
@@ -113,6 +194,10 @@ local function garage(me, cmd)
             toast("Reparo completo")
         end
     elseif cmd == 3 then
+        if c.armor >= 100 or c.stripped then
+            toast("Blindagem indisponivel")
+            return
+        end
         if D.materials < 4 then
             toast("Precisa de quatro sucatas")
             return
@@ -137,6 +222,7 @@ local function garage(me, cmd)
                 return
             end
             S.fuel[h] = S.fuel[h] or { orig = level / cap }
+            c.fuel = result
             S.fuel[h].last = result
             if is_my_car(h) then
                 S.mycar_fuel = result
@@ -178,6 +264,12 @@ local function observeCars(me)
         return
     end
     R.nextCar = D.time + 5
+    for handle, c in links() do
+        if (not c.id and D.time - c.seen > 60) or not same(handle, c) then
+            R.links[handle] = nil
+            R.registryFull = nil
+        end
+    end
     local h = X.nearest_car(me, 12)
     R.car = if h then vehicle(h) else nil
     if h and not driver_of(h) then

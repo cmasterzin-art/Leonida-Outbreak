@@ -10,6 +10,10 @@ local tabs = {
     "Eventos",
     "Sandbox",
     "Diagnostico",
+    "Radio",
+    "Arquivo do cais",
+    "Atlas",
+    "Enciclopedia",
 }
 local function yes(b)
     return if b then "sim" else "nao"
@@ -46,7 +50,11 @@ local function rows()
             R.proposed = nextOf(R.proposed or v.mode, modes)
         end)
         row("Aplicar modo sem apagar progresso", function(me)
-            if v.mode == 3 and v.hardcore then
+            if v.signal then
+                toast("Encerre o sinal de radio")
+                return
+            end
+            if v.hardcore or v.bitten then
                 toast("Hardcore exige reinicio")
                 return
             end
@@ -54,7 +62,7 @@ local function rows()
                 return
             end
             v.mode = R.proposed
-            if v.mode == 3 then
+            if v.mode == 3 or v.mode == 14 then
                 v.hardcore = true
             end
             v.event, v.exit, v.evac = nil, nil, 0
@@ -69,11 +77,17 @@ local function rows()
         row("Temperatura    " .. (R.temp or 28) .. " C    /    " .. climates[v.season])
         row("Lider    " .. (if v.chief == "" then "Sem eleicao" else v.chief))
         row("Ondas    " .. v.wave .. "    /    Sinais    " .. v.evac .. "/3")
+        row(
+            "Resumo: "
+                .. D.rations
+                .. " provisoes / moral "
+                .. math.floor(D.morale)
+                .. " / "
+                .. #D.members
+                .. " pessoas"
+        )
         row("Salvar agora", function()
-            save_state()
-            if not R.saveError then
-                toast("Progresso enviado ao VISE")
-            end
+            R.manualSave = true
         end)
     elseif R.tab == 2 then
         for _, part in body do
@@ -133,6 +147,35 @@ local function rows()
                 resident(m, 4)
             end)
         end
+        if m then
+            row("Rotina: " .. routine(m))
+            if m.destination then
+                row("Marcar expedicao", function()
+                    mark(m.destination, m.name)
+                end)
+            end
+        end
+        row("Cao: rastrear ponto de saque", function(_, p)
+            local h = S.dog and S.dog.ped
+            local q = h and valid(h) and point(h)
+            if not q or near(q, p) > 10 then
+                toast("Chame o cao")
+                return
+            end
+            local best, dist = nil, 300
+            for i, loc in PLACES do
+                local d = near(loc, p)
+                if d < dist and O.remaining(i) then
+                    best, dist = loc, d
+                end
+            end
+            if best then
+                mark(best, "Rastro: " .. best.name)
+                O.noise(45)
+            else
+                toast("Sem rastro a 300 m")
+            end
+        end)
         row("Recrutar    " .. roles[R.job], action("hire"))
         row("Trocar oficio da proxima vaga", action("role"))
     elseif R.tab == 4 then
@@ -174,6 +217,8 @@ local function rows()
                 v.water -= 1
             end
         end)
+        stationRows(row)
+        sampleRows(row)
     elseif R.tab == 5 then
         row("Faccao    " .. t.name, function()
             R.diplomat = nextOf(R.diplomat, groups)
@@ -194,6 +239,8 @@ local function rows()
                 diplomacy(i, p)
             end)
         end
+        societyRows(row, t)
+        O.frontRows(row, t)
     elseif R.tab == 6 then
         if c then
             row(string.format("Motor %d   Bateria %d   Pneus %d", c.engine, c.battery, c.tires))
@@ -224,16 +271,36 @@ local function rows()
                 garage(me, i)
             end)
         end
+        registryRows(row)
+        roadRows(row)
+        O.fleetRows(row)
     elseif R.tab == 7 then
-        local f = v.fallen[#v.fallen]
+        local i = math.clamp(R.fallenIndex or #v.fallen, 1, math.max(1, #v.fallen))
+        local f = v.fallen[i]
         row("Setor    " .. groups[R.zone] .. "    Horda    " .. (R.nearest or 0) .. " m")
-        row("Marcar ultimo corpo", function()
+        if f then
+            row(
+                "Mochila "
+                    .. i
+                    .. "/"
+                    .. #v.fallen
+                    .. " | Dia "
+                    .. f.day
+                    .. " | "
+                    .. #f.items
+                    .. " itens",
+                function()
+                    R.fallenIndex = i % #v.fallen + 1
+                end
+            )
+        end
+        row("Marcar corpo selecionado", function()
             if f then
                 mark(f, "Pertences de " .. f.name)
             end
         end)
-        row("Recuperar mochila", function(_, p)
-            if not f or not f.cleared or near(p, f) > 6 then
+        row("Recuperar mochila", function(me, p)
+            if vehicle_of(me) or not f or not f.cleared or near(p, f) > 6 then
                 toast("Elimine o portador e aproxime-se a 6 m")
                 return
             end
@@ -246,6 +313,9 @@ local function rows()
             elseif v.event then
                 mark(v.event.q, incidents[v.event.kind])
             end
+        end)
+        row("Exibir hordas: " .. yes(not R.hideBands), function()
+            R.hideBands = not R.hideBands
         end)
     elseif R.tab == 8 then
         for i = #v.book, 1, -1 do
@@ -280,6 +350,12 @@ local function rows()
             end
         end)
     elseif R.tab == 10 then
+        row("Falsa morte por proximidade: " .. yes(v.ambush), function()
+            v.ambush = not v.ambush
+        end)
+        row("Apenas comuns    " .. yes(v.classic), function()
+            v.classic = not v.classic
+        end)
         row("Ajustes aplicados no modo Sandbox")
         for _, it in
             {
@@ -299,13 +375,54 @@ local function rows()
             v.defense = not v.defense
             advance()
         end)
+    elseif R.tab == 15 then
+        O.guideRows(row)
+    elseif R.tab == 14 then
+        atlasRows(row)
+    elseif R.tab == 13 then
+        storyRows(row)
+    elseif R.tab == 12 then
+        radioRows(row)
     else
         row("Diagnostico ativo    " .. yes(R.dev), function()
             R.dev = not R.dev
         end)
         row("Ticks/s    " .. (R.rate or "-") .. "    /    Pico ms    " .. (R.worst or "-"))
         row("Infectados    " .. S.alive_n .. "/" .. O.limit() .. "    Residentes    " .. #D.members)
+        local profiles = { "Economico", "Equilibrado", "Alto", "Extremo" }
+        row("Perfil    " .. profiles[v.profile] .. " / teto " .. O.limit(), function()
+            v.profile = nextOf(v.profile, profiles)
+        end)
+        if R.cpu then
+            row(
+                string.format(
+                    "CPU %.2f ms / %.1f MiB / economia %s",
+                    R.cpu,
+                    R.ram / 1024,
+                    yes(R.economy)
+                )
+            )
+        end
+        if R.tickUs then
+            row("Host VISE / ultimo tick " .. R.tickUs .. " us / chaves " .. R.keyCount)
+        end
+        row("Paginas gravadas " .. (R.writes or 0) .. " / falha " .. yes(R.saveError))
         if R.dev then
+            row("Restaurar necessidades", function()
+                S.hunger, S.thirst, S.fatigue = 100, 100, 0
+            end)
+            row("Adiantar expedicoes", function()
+                for _, person in D.members do
+                    if person.away then
+                        person.away = D.time
+                    end
+                end
+            end)
+            row("Reputacao local +10", function()
+                local town = v.towns[R.zone]
+                town.rep = math.min(100, town.rep + 10)
+            end)
+            row("Limpar atores e objetos do Outbreak", O.cleanup)
             row("Avancar um dia", function()
                 D.time += 1200
                 advance()
@@ -336,13 +453,20 @@ local function rows()
     end
     return list
 end
+O.requestDelivery = requestDelivery
 function O.stop()
+    finishDelivery()
+    R.exploring = nil
+    clearScene()
     unmark()
+    R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil, nil, nil, nil, nil
     R.visible, R.preview, R.dev = false, false, false
     R.lastLaw, R.civil, R.forced = nil, nil, nil
     R.nextCar, R.lastPos, R.car, R.scent = nil, nil, nil, nil
 end
 function O.restart()
+    R.links, R.registryFull, R.carIndex, R.bandTime = nil, nil, nil, nil
+    R.fallenIndex, R.successor, R.burn, R.order, R.channel = nil, nil, nil, nil, nil
     initCampaign()
     advance()
 end
@@ -351,20 +475,55 @@ function O.captions(page)
     page:set_label("ob_panel", "Central | " .. modes[D.campaign.mode] .. " | Alt+K")
 end
 function O.campaign(me, p, dt)
+    if R.sample then
+        if near(p, R.sample) > 15 or not R.visible or R.tab ~= 4 then
+            cancelSample()
+        else
+            stream(R.sample, p)
+        end
+    end
     daily(me, p, dt)
+    director(p)
     medicine(me, p, dt)
     social(me, p, dt)
+    patrols(me, p)
+    O.frontTick(me, p)
+    O.postPower(p, dt)
+    utilities()
     scenario(me, p, dt)
+    signalTick(p, dt)
+    exploration(p)
+    O.cinema(me, p)
+    O.fleetTick(me, p)
+    deliveryTick(me, p)
     observeCars(me)
     remnants(p)
 end
 local function input(me)
-    local key = vise.input.just_pressed
-    if S.talk or S.was_dead then
+    local pad = {
+        UP = "DPAD_UP",
+        DOWN = "DPAD_DOWN",
+        LEFT = "DPAD_LEFT",
+        RIGHT = "DPAD_RIGHT",
+        RETURN = "A",
+        BACKSPACE = "B",
+    }
+    local function key(name)
+        return if pad[name] then btn(pad[name], name) else vise.input.just_pressed(name)
+    end
+    if S.open or S.talk or S.was_dead or is_dead(me) then
         R.visible = false
         return
     end
-    if vise.input.is_down("ALT") and key("K") then
+    if vise.input.pad_is_down("LB") and vise.input.pad_just_pressed("DPAD_UP") then
+        R.visible = not R.visible
+        S.show_hud = true
+        return
+    end
+    if vise.input.is_down("ALT") and (key("R") or key("V") or key("M")) then
+        R.tab = if key("R") then 12 elseif key("V") then 6 else 7
+        R.cursor, R.visible, S.show_hud = 1, true, true
+    elseif vise.input.is_down("ALT") and key("K") then
         R.visible = not R.visible
         S.show_hud = true
     end
@@ -393,22 +552,36 @@ local function input(me)
         local p = point(me)
         if p then
             list[R.cursor].run(me, p)
-            save_state()
+            if S.open then
+                R.visible = false
+            end
+            if R.tab ~= 15 then
+                save_state()
+            end
+            if R.manualSave and not R.saveError and not S.held then
+                toast("Progresso enviado ao VISE")
+            end
+            R.manualSave = nil
         end
     end
-    if R.preview and R.tab == 4 and S.clock > (R.previewAt or 0) then
+    if not R.sample and R.preview and R.tab == 4 and S.clock > (R.previewAt or 0) then
         R.previewAt = S.clock + 0.1
         local p = point(me)
-        if home(p) and not vehicle_of(me) and #D.builds < 20 then
+        if p and O.buildZone(p) and not vehicle_of(me) and #D.builds < 20 then
             construct(me, p, true)
         end
     end
 end
 function O.lighting()
-    if D.power > 0 and S.in_safe then
+    if R.lastPos then
         local lit = 0
         for _, b in D.builds do
-            if b.hp > 0 and (b.kind == "vigia" or b.kind == "gerador" or b.kind == "comando") then
+            if
+                b.hp > 0
+                and near(b, R.lastPos) < 65
+                and O.powerGrid(b).power > 0
+                and (b.kind == "vigia" or b.kind == "gerador" or b.kind == "comando")
+            then
                 call(
                     "GRAPHICS::DRAW_LIGHT_WITH_RANGE",
                     "v3,i32,i32,i32,f32,f32->",
@@ -444,6 +617,9 @@ function O.lighting()
         )
     end
 end
+function O.panelOpen()
+    return R.visible
+end
 function O.input(me)
     O.lighting()
     local ok, err = pcall(input, me)
@@ -453,7 +629,29 @@ function O.input(me)
     end
 end
 function O.panel(draw, text)
+    O.subtitle(draw, text)
     local ev = D.campaign.event
+    local a = D.campaign.signal
+    if a and not R.visible and R.lastPos then
+        local q = if a.step == 3 then a.start else a.q
+        local label = if a.step == 2
+            then "ALT+R"
+            elseif a.step == 3 then "Voltar"
+            else calls[a.kind][1]
+        draw.round_rect(draw.width() - 480, 112, 450, 44, 8, { 8, 19, 22, 0.85 })
+        text(
+            string.format(
+                "%s / %d m / %d s",
+                label,
+                near(q, R.lastPos),
+                math.max(0, a.deadline - D.time)
+            ),
+            draw.width() - 465,
+            123,
+            16,
+            { 238, 218, 170, 1 }
+        )
+    end
     if not R.visible then
         if ev and R.lastPos then
             local msg = string.format(
@@ -512,7 +710,7 @@ function O.panel(draw, text)
                 dot(t, 7, muted)
             end
         end
-        for _, b in D.bands or {} do
+        for _, b in (if R.hideBands then {} else D.bands or {}) do
             dot(b, 6, { 242, 83, 65, 1 })
         end
         if R.route then

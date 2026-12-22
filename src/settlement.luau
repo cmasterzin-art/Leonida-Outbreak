@@ -67,14 +67,21 @@ local function assign(m)
     m.order = R.order or 1
     if table.find({ 5, 6, 7, 11 }, m.order) then
         m.away = D.time + 90
+        if D.campaign.patrols and R.lastPos then
+            m.departure = table.clone(R.lastPos)
+            m.destination = atRange(R.lastPos, 70)
+        end
         record(m.name .. " partiu em expedicao")
     else
         record(m.name .. " / " .. orders[m.order])
     end
 end
-local function expedition(m)
-    m.away = nil
+local function expedition(m, p)
+    m.away, m.destination, m.departure = nil, nil, nil
     if rand() * 100 > m.skill + 38 then
+        if not m.distress and O.dispatch(12, p, m) then
+            return
+        end
         m.infection += 25
         m.hidden = m.trait == "Reservado"
         record(m.name .. " voltou ferido")
@@ -87,7 +94,11 @@ local function expedition(m)
         local t = D.campaign.towns[m.sector or R.zone]
         t.rep = math.min(100, t.rep + 5)
         record(m.name .. " explorou " .. t.name)
-    elseif m.order == 11 and #D.members < 4 + math.min(2, count("barraca")) then
+    elseif
+        D.campaign.mode ~= 12
+        and m.order == 11
+        and #D.members < 4 + math.min(2, count("barraca"))
+    then
         local n = {
             name = names[rand_int(1, #names)],
             role = roles[rand_int(1, #roles)],
@@ -107,10 +118,14 @@ local function expedition(m)
 end
 local function social(me, p, dt)
     local v = D.campaign
-    if not S.night and count("solar") > 0 then
-        D.power = math.min(3600, D.power + dt * 2 * count("solar"))
+    if not S.night then
+        for _, b in D.builds do
+            if b.kind == "solar" and b.hp > 0 and O.powerGrid(b) == D then
+                D.power = math.min(3600, D.power + dt * 2 * (b.level or 1))
+            end
+        end
     end
-    if S.resting and D.power > 0 and count("enfermaria") > 0 then
+    if S.resting and O.powered("enfermaria", D) then
         D.infection = math.max(0, D.infection - dt)
     end
     if D.time >= (v.nextCrop or 240) then
@@ -120,6 +135,9 @@ local function social(me, p, dt)
             v.parts += 1
         end
     end
+    if v.mode == 12 then
+        return
+    end
     local turn = D.time >= (v.nextSocial or 90)
     if turn then
         v.nextSocial = D.time + 90
@@ -127,14 +145,16 @@ local function social(me, p, dt)
     for i = #D.members, 1, -1 do
         local m = D.members[i]
         O.enroll(m)
-        if m.away and D.time >= m.away then
-            expedition(m)
+        if m.away and not m.distress and D.time >= m.away then
+            expedition(m, p)
         end
-        if not turn then
+        if m.away or not turn then
             continue
         end
+        shift(m)
         m.hunger = clamp(m.hunger + (if D.rations > 0 then 10 else -15), 0, 100)
-        m.morale = clamp((m.morale + D.morale) / 2 + (if m.trait == "Insone" then -4 else 1), 0, 100)
+        m.morale =
+            clamp((m.morale + D.morale) / 2 + (if m.trait == "Insone" then -4 else 1), 0, 100)
         if m.infection > 0 then
             m.infection += 10
         end
@@ -172,7 +192,9 @@ local function social(me, p, dt)
                 FRIENDS[h] = nil
                 blip_remove(a.blip)
                 zombify(h, me)
-                X.become_aware(h, S.zombies[h], me)
+                if S.zombies[h] then
+                    X.become_aware(h, S.zombies[h], me)
+                end
                 record(m.name .. " virou infectado")
             else
                 removeActor(a)
@@ -204,6 +226,10 @@ local function social(me, p, dt)
     R.selected = math.clamp(R.selected, 1, math.max(1, #D.members))
 end
 local function resident(m, cmd)
+    if D.campaign.mode == 12 or (m and m.away) then
+        toast("Morador indisponivel")
+        return
+    end
     if not m then
         toast("Recrute no abrigo pelo F4")
         return
@@ -241,12 +267,20 @@ local function resident(m, cmd)
 end
 local function diplomacy(cmd, p)
     local t = D.campaign.towns[R.diplomat]
+    if not t.x then
+        toast("Aguarde o carregamento do mapa")
+        return
+    end
     if cmd == 1 then
         mark(t, "Setor " .. t.name)
         return
     end
     if near(t, p) > 160 and count("comando") == 0 then
         toast("Visite o setor ou construa o comando")
+        return
+    end
+    if D.campaign.mode == 12 then
+        toast("Alone: diplomacia suspensa")
         return
     end
     if cmd == 2 then
@@ -284,6 +318,7 @@ local function diplomacy(cmd, p)
     elseif cmd == 6 then
         t.rep = -80
         t.ally = false
+        t.pact = nil
         raid(p)
     end
     record(t.name .. " | reputacao " .. t.rep)

@@ -4,11 +4,11 @@ local function bands(p, dt)
     if #D.bands == 0 then
         for i = 1, 5 do
             local a = i * 1.256637
-            table.insert(
-                D.bands,
-                { x = p.x + math.cos(a) * (155 + i * 47), y = p.y + math.sin(a) * (155 + i * 47), dir = a
-                    + 1.8 }
-            )
+            table.insert(D.bands, {
+                x = p.x + math.cos(a) * (155 + i * 47),
+                y = p.y + math.sin(a) * (155 + i * 47),
+                dir = a + 1.8,
+            })
         end
     end
     R.bandTime = (R.bandTime or 0) + dt
@@ -35,10 +35,15 @@ local function bands(p, dt)
             D.migrated += 1
             b.x, b.y = p.x + 480 * math.cos(i), p.y + 480 * math.sin(i)
         else
+            local town = D.campaign.towns[(i + D.day) % #D.campaign.towns + 1]
+            if D.campaign.adaptive and town.x and d > 180 and (town.risk or 0) > 50 then
+                b.dir = math.atan2(town.y - b.y, town.x - b.x)
+            end
             if d < math.max(90, D.noise * 5) then
                 b.dir = math.atan2(dy, dx)
             end
             local speed = if S.night then 1.9 else 0.9
+            speed *= 1 + ((D.campaign.stage or 1) - 1) * 0.12
             b.x += math.cos(b.dir) * speed * step
             b.y += math.sin(b.dir) * speed * step
         end
@@ -77,7 +82,8 @@ local function reinforce(p)
 end
 local function world(me, p, dt)
     reinforce(p)
-    local _, explosion = call("FIRE::IS_EXPLOSION_IN_SPHERE", "i32,v3,f32->b", -1, p.x, p.y, p.z, 350)
+    local _, explosion =
+        call("FIRE::IS_EXPLOSION_IN_SPHERE", "i32,v3,f32->b", -1, p.x, p.y, p.z, 350)
     if explosion == true and S.clock > (R.blast or 0) then
         R.blast = S.clock + 3
         X.make_noise(p.x, p.y, p.z, 350, me)
@@ -114,6 +120,37 @@ function O.sample(dt)
     R.total += dt
     R.peak = math.max(R.peak, dt)
     if R.total >= 30 then
+        if vise.perf and vise.perf.stats then
+            local ok, snapshot = pcall(vise.perf.stats)
+            if ok and snapshot then
+                for _, stat in snapshot.scripts or {} do
+                    if stat.name:lower():find("leonida_outbreak", 1, true) then
+                        R.cpu, R.ram = stat.avg_ms, stat.memory_kb
+                        if R.cpu > 2 or R.ram > 12288 then
+                            R.economy = true
+                        elseif R.cpu < 1.3 and R.ram < 10240 then
+                            R.economy = false
+                        end
+                        log(
+                            string.format(
+                                "CPU %.2f ms / max %.2f ms / %.0f KiB / economia %s",
+                                R.cpu,
+                                stat.max_ms,
+                                R.ram,
+                                tostring(R.economy)
+                            )
+                        )
+                        break
+                    end
+                end
+            end
+        end
+        if vise.stats then
+            local ok, stats = pcall(vise.stats)
+            if ok and stats then
+                R.tickUs, R.keyCount = stats.last_tick_us, stats.storage_keys or 0
+            end
+        end
         log(
             string.format(
                 "amostra | ativo=%s ticks/s=%.1f pico_ms=%.1f infectados=%d moradores=%d estruturas=%d",
@@ -130,7 +167,10 @@ function O.sample(dt)
     end
 end
 function O.canMove()
-    if #D.builds > 0 then
+    for _, b in D.builds do
+        if not S.safe or O.powerGrid(b) ~= D or near(b, S.safe) >= 65 then
+            continue
+        end
         toast("Desmonte as estruturas antes de mudar a base")
         return false
     end

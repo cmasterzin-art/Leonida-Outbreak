@@ -1,0 +1,17 @@
+[
+    ["Barreira policial", 1, 3],
+    ["Triagem", 13, 7],
+    ["Abrigo vazio", 6, 5],
+    ["Estoque militar", 4, 7],
+    ["Oficina saqueada", 15, 8],
+    ["Acampamento", 6, 12],
+    ["Posto de vigia", 11, 3],
+    ["Armazem", 7, 8],
+    ["Radio de campo", 17, 9],
+    ["Horta abandonada", 14, 3],
+    ["Gerador avariado", 9, 8],
+    ["Enfermaria", 13, 5],
+    ["Portao de quarentena", 4, 1],
+    ["Poco contaminado", 12, 1],
+    ["Ultima defesa", 2, 10]
+]

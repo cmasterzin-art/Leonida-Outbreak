@@ -14,7 +14,7 @@ local function removeActor(a)
     X.npc_remove(a)
 end
 function O.owns(ped)
-    for _, set in { R.actors, R.enemies } do
+    for _, set in { R.actors, R.enemies, R.visitors, R.troops } do
         for _, a in set do
             if a.ped == ped then
                 return true
@@ -27,7 +27,16 @@ function O.owns(ped)
     return false
 end
 function O.cleanup()
-    for _, set in { R.actors, R.enemies } do
+    if O.stopCinema then
+        O.stopCinema()
+    end
+    O.stopFleet()
+    O.clearFront()
+    cancelSample()
+    if O.clearScene then
+        O.clearScene()
+    end
+    for _, set in { R.actors, R.enemies, R.visitors, R.troops } do
         for _, a in set do
             removeActor(a)
         end
@@ -42,10 +51,17 @@ end
 function O.reset()
     O.cleanup()
     O.stop()
+    -- An interrupted reset must leave the active bank readable.
+    local bank = D.campaign.bank
     D = fresh()
     O.restart()
+    D.campaign.bank = bank
 end
 local function recruit(p)
+    if D.campaign.mode == 12 then
+        toast("Alone: recrutamento indisponivel")
+        return
+    end
     if not home(p) then
         toast("Registre um abrigo e volte a ele")
         return
@@ -139,8 +155,13 @@ local function community(me, p, dt)
             else false
         local target = if follows then p else S.safe
         local threat = if follows then escortTarget else guardTarget
-        if m.away then
+        if D.campaign.mode == 12 then
             target = nil
+        elseif m.away then
+            local a = D.campaign.signal
+            target = if m.distress and a and a.resident == m.id then a.q else m.destination
+            threat = nil
+            follows = false
         end
         local a = R.actors[m]
         if a and a.ped and same(a.ped, a) and is_dead(a.ped) then
@@ -161,10 +182,20 @@ local function community(me, p, dt)
             continue
         end
         if not a then
-            a = X.npc_new(
-                { x = target.x + 4 * math.cos(i), y = target.y + 4 * math.sin(i), z = target.z, name = "Base" },
-                m.name
-            )
+            local origin = target
+            if m.departure and m.destination and m.away and not m.distress then
+                local fraction = clamp(1 - (m.away - D.time) / 90, 0, 1)
+                local x = m.departure.x + (target.x - m.departure.x) * fraction
+                local y = m.departure.y + (target.y - m.departure.y) * fraction
+                origin = O.safePoint(x, y, target.z)
+                    or (if fraction < 0.5 then m.departure else target)
+            end
+            a = X.npc_new({
+                x = origin.x + 4 * math.cos(i),
+                y = origin.y + 4 * math.sin(i),
+                z = origin.z,
+                name = "Base",
+            }, m.name)
             a.model = m.model
             R.actors[m] = a
         end
@@ -192,7 +223,22 @@ local function community(me, p, dt)
                     if shooting then
                         X.make_noise(q.x, q.y, q.z, 70, me)
                     end
-                elseif m.order == 4 and S.safe then
+                elseif m.away and near(q, target) > 4 then
+                    ai(
+                        "lure",
+                        "TASK::TASK_WANDER_IN_AREA",
+                        "h,v3,f32,f32,f32,b->",
+                        a.ped,
+                        target.x,
+                        target.y,
+                        target.z,
+                        3,
+                        1,
+                        2,
+                        false
+                    )
+                    a.nextOrder = S.clock + 10
+                elseif O.duty(m) == "Patrulhar" and S.safe then
                     ai(
                         "lure",
                         "TASK::TASK_WANDER_IN_AREA",
@@ -234,16 +280,26 @@ local function raid(p)
     R.raidTime = 80
     D.raids += 1
     for i = 1, 2 do
-        local a = X.npc_new({ x = p.x + 25, y = p.y + i * 4, z = p.z, name = "Estrada" }, "Saqueador")
+        local a =
+            X.npc_new({ x = p.x + 25, y = p.y + i * 4, z = p.z, name = "Estrada" }, "Saqueador")
         table.insert(R.enemies, a)
     end
     toast("Saqueadores na area!")
 end
 local function factions(me, p, dt)
     D.patrol -= dt
-    if D.patrol <= 0 and not S.siege and not S.horde and not S.in_safe and S.interior == 0 then
+    if
+        D.patrol <= 0
+        and not D.campaign.event
+        and not D.campaign.signal
+        and not (R.front and R.front.battle)
+        and not S.siege
+        and not S.horde
+        and not S.in_safe
+        and S.interior == 0
+    then
         D.patrol = 300 + rand() * 180
-        if rand() < 0.5 + D.reputation / 200 then
+        if D.campaign.mode ~= 12 and rand() < 0.5 + D.reputation / 200 then
             D.rations += 2
             D.materials += 1
             toast("Caravana local enviou 2 provisoes e sucata")
