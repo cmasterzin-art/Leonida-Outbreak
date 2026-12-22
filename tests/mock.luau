@@ -2,6 +2,7 @@
 local db, actions, labels = {}, {}, {}
 local pressed = ""
 local ticks = {}
+local unload
 local function size(t, depth)
     assert(depth <= 8)
     local n = 1
@@ -147,7 +148,9 @@ local vise = {
     on_tick = function(f)
         table.insert(ticks, f)
     end,
-    on_unload = noop,
+    on_unload = function(handler)
+        unload = handler
+    end,
     events = { on = noop },
     menu = { poll_cmd = noop },
 }

@@ -9,6 +9,7 @@ local function localPost(p)
             return i, post
         end
     end
+    return nil
 end
 function O.buildZone(p)
     return (D.campaign.mode ~= 10 and home(p)) or localPost(p) ~= nil
@@ -102,7 +103,7 @@ local function utilities()
             end
         end
     end
-    if count("quarentena") > 0 then
+    if v.mode ~= 12 and count("quarentena") > 0 then
         for _, m in D.members do
             if not m.away and m.infection > 0 then
                 m.hidden = false

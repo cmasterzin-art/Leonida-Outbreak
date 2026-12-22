@@ -135,6 +135,9 @@ local function social(me, p, dt)
             v.parts += 1
         end
     end
+    if v.mode == 12 then
+        return
+    end
     local turn = D.time >= (v.nextSocial or 90)
     if turn then
         v.nextSocial = D.time + 90
@@ -223,6 +226,10 @@ local function social(me, p, dt)
     R.selected = math.clamp(R.selected, 1, math.max(1, #D.members))
 end
 local function resident(m, cmd)
+    if D.campaign.mode == 12 or (m and m.away) then
+        toast("Morador indisponivel")
+        return
+    end
     if not m then
         toast("Recrute no abrigo pelo F4")
         return
@@ -260,6 +267,10 @@ local function resident(m, cmd)
 end
 local function diplomacy(cmd, p)
     local t = D.campaign.towns[R.diplomat]
+    if not t.x then
+        toast("Aguarde o carregamento do mapa")
+        return
+    end
     if cmd == 1 then
         mark(t, "Setor " .. t.name)
         return

@@ -39,14 +39,18 @@ local function incident(i, p)
     elseif i == 5 and R.abandoned then
         q = table.clone(R.abandoned)
     elseif i == 6 or i == 10 then
+        local best = 750
         for _, loc in PLACES do
             local name = string.lower(loc.name)
             if
                 (i == 6 and (name:find("med") or name:find("hospital")))
                 or (i == 10 and name:find("marina"))
             then
-                q = { x = loc.x, y = loc.y, z = loc.z }
-                break
+                local d = near(p, loc)
+                if d < best and d > 30 then
+                    q = { x = loc.x, y = loc.y, z = loc.z }
+                    best = d
+                end
             end
         end
     end
@@ -118,7 +122,7 @@ local function scenario(me, p, dt)
         end
         return
     end
-    if not R.route then
+    if R.route ~= e.q then
         mark(e.q, incidents[e.kind])
     end
     local d = near(e.q, p)

@@ -204,6 +204,7 @@ local function construct(me, p, preview)
     D.materials = math.max(0, D.materials - cost)
     table.insert(D.builds, b)
     toast("Construido: " .. b.kind)
+    return nil
 end
 local function interact(p, remove)
     local iBest, d = nil, 5
@@ -312,18 +313,25 @@ local function defense(p, dt)
         end
     end
     for _, t in D.campaign.towns do
-        if t.ally and (t.pact or 0) > D.day then
+        if D.campaign.mode ~= 12 and t.ally and (t.pact or 0) > D.day then
             force -= 1
         end
     end
-    force = math.max(0, force - jobs("soldado") - count("vigia"))
+    local towers = 0
+    for _, b in D.builds do
+        if b.kind == "vigia" and b.hp > 0 and O.powerGrid(b) == D then
+            towers += 1
+        end
+    end
+    force = math.max(0, force - jobs("soldado") - towers)
     for i = #D.builds, 1, -1 do
         local b = D.builds[i]
         if
             S.safe
             and near(S.safe, b) < 65
+            and O.powerGrid(b) == D
             and not b.open
-            and table.find({ "barricada", "cerca", "muro", "portao" }, b.kind)
+            and table.find({ "barricada", "cerca", "muro", "portao", "eletrica" }, b.kind)
             and force > 0
         then
             local hit = math.min(force, b.hp)

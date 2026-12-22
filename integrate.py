@@ -62,6 +62,14 @@ def integrate(s,after,replace):
             assert(bank==1 or bank==2,"Banco invalido")
             local value=vise.storage.get("lo_"..bank.."_state_"..k)
             assert(value~=nil,"Estado ausente: "..k)
+            if k=="bag" or k=="stash" or k=="locker" then
+                assert(type(value)=="table" and type(value.items)=="table","Inventario ausente: "..k)
+                for _,it in value.items do
+                    assert(type(it)=="table" and ITEMS[it.id] and type(it.x)=="number" and type(it.y)=="number","Item invalido: "..k)
+                end
+            elseif k=="config" or k=="survival" then
+                assert(type(value)=="table","Estado invalido: "..k)
+            end
             return value
         end
         return vise.storage.get(k)
@@ -76,21 +84,47 @@ def integrate(s,after,replace):
     after(1603,'    local rate,blend=X.out.speed(kind)\n    if rate then return rate,blend end')
     after(1655,'    X.out.infected(ped,z)')
     after(2099,'    X.out.corpse(ped,z)')
-    after(2110,'    if hs==false and X.out.lieLow(z) then z.waitForPlayer=true z.rise_at=S.clock+3 return end')
+    after(2110,'    if hs==false and X.out.lieLow(z) then\n        z.waitForPlayer=true\n        z.rise_at=S.clock+3\n        return\n    end')
     replace(2170,'S.clock >= z.rise_at','S.clock >= z.rise_at and X.out.disturbed(ped,z,mx,my,mz)')
     after(2203,'        if X.out.track(ped,z,me,d,px,py,pz,mx,my,mz) then continue end')
     line(2225,'        elseif not z.aware and (z.sees or d<=C.HEAR_ALWAYS) then')
     after(1736,'    X.out.stopClip(ped)')
     after(1740,'    if z and z.oldMax then call("ENTITY::SET_ENTITY_MAX_HEALTH","h,i32->",ped,z.oldMax) end')
-    after(6209,'        X.out.succession(me)')
-    after(6211,'        X.out.inherit()')
+    # Commit a death before the first possible shutdown, even if the player
+    # never respawns in this session. The placement is after close_bag().
+    after(6203, '''            X.out.succession(me)
+            X.out.death()
+            new_bag()
+            X.out.inherit()
+            S.last_run=S.survived
+            S.survived=0
+            save_state()''')
+    replace(6209, 'fmt_time(S.survived)', 'fmt_time(S.last_run or S.survived)')
+    line(6211,'        S.last_run=nil')
+    after(2796,'    if not X.out.canStart() then return end')
+    line(6232,'    elseif not X.out.panelOpen() then')
+    replace(6146, 'if alt_key("J") then','if not X.out.panelOpen() and alt_key("J") then')
+    after(5863,'                if X.out.panelOpen() then X.out.action("panel") end')
+    after(5978, '''                if S.on then turn_off(player_ped()) end
+                S.auto_wait,S.want_on,S.open_req,S.was_dead,S.last_run=nil,nil,nil,false,nil
+                S.my_car,S.my_car_model,S.mycar_fuel=nil,nil,nil
+                S.safe,S.dog=nil,nil
+                S.horde_next,S.last_hp=nil,nil''')
     line(2971,'        local saved = X.out.savedFuel(veh)\n        if saved ~= nil then X.set_fuel(veh,saved) elseif is_my_car(veh) then')
     after(3011,'    frac=X.out.motor(veh,frac)')
     after(3059,'    X.out.fix(veh)')
+    line(3107,'    if not X.set_fuel(veh, math.min(1,before+C.CAN_FUEL)) then return false end')
+    after(3109,'    if after<=before then return false end')
+    after(3110,'    X.out.refueled(veh,after)')
     after(6141,'        if S.on and me then X.out.input(me) end')
+    after(6364, '''        if _reason=="shutdown" and S.on and not S.held then
+            pcall(save_state)
+            return
+        end
+        if _reason=="reload" then S.handingOff=true end''')
     after(6904,'        X.out.panel(Draw,txt)')
     after(5818,'    act("ob_mode","Modo","Com o mod desligado, alterne o modo antes de iniciar.","ob_mode")')
-    after(5821,'    act("ob_panel","Central de campanha","Alt + K abre a central. Feche F4 para navegar.","ob_panel")')
+    after(5821,'    act("bag","Mochila","Alt + I. Feche a central para abrir.","bag")\n    act("ob_panel","Central de campanha","Alt + K abre a central. Feche F4 para navegar.","ob_panel")')
     after(5801,'    X.out.captions(page)')
     after(5979,'                table.clear(S.shops)')
     after(2834,'    X.out.stop()')

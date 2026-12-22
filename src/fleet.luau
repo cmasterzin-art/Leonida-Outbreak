@@ -134,6 +134,15 @@ do
         then
             return false
         end
+        if not c.fuel then
+            local cap, level = X.petrol(h)
+            if cap and cap > 0 and level then
+                c.fuel = clamp(level / cap, 0, 1)
+            end
+        end
+        if not c.fuel or c.fuel <= 0 or c.battery <= 0 or c.body <= 0 then
+            return false
+        end
         local i = if not escort[1] then 1 else 2
         if escort[i] then
             return false
@@ -158,6 +167,10 @@ do
                 or near(q, p) > 160
                 or links()[h] ~= e.c
                 or not same(h, e.c)
+                or e.c.stripped
+                or e.c.engine <= 0
+                or e.c.body <= 0
+                or e.c.battery <= 0
                 or lead == h
                 or (a.ped and (not same(a.ped, a) or is_dead(a.ped)))
                 or (drv and drv ~= a.ped)
@@ -205,7 +218,7 @@ do
                         )
                         if e.c.fuel then
                             e.c.fuel = math.max(0, e.c.fuel - 0.0006)
-                            X.set_fuel(h, e.c.fuel)
+                            O.applyFuel(h, e.c.fuel)
                         end
                         e.c.pos = q
                     end
@@ -246,6 +259,12 @@ do
         local m = R.moor
         if m then
             if not same(m.h, m.c) or links()[m.h] ~= m.c then
+                unmoor()
+                return
+            end
+            local _, wet = call("ENTITY::IS_ENTITY_IN_WATER", "h->b", m.h)
+            local _, speed = call("ENTITY::GET_ENTITY_SPEED", "h->f32", m.h)
+            if not wet or not speed or speed > 0.5 then
                 unmoor()
                 return
             end
@@ -303,6 +322,13 @@ do
         row("Base maritima: instalar / 6 sucatas e 3 pecas", function(me)
             local h = X.nearest_car(me, 5)
             local c = h and vehicle(h)
+            if c then
+                local _, speed = call("ENTITY::GET_ENTITY_SPEED", "h->f32", h)
+                if not speed or speed > 0.5 then
+                    toast("Pare o barco")
+                    return
+                end
+            end
             if
                 not c
                 or not c.boat
@@ -346,13 +372,13 @@ do
         if R.moor then
             local m = R.moor
             row("Recolher agua dessalinizada: " .. m.c.fresh, function(_, p)
-                local q = point(m.h)
+                local q = same(m.h, m.c) and point(m.h)
                 if q and near(p, q) < 7 and m.c.fresh > 0 and give("acqua") then
                     m.c.fresh -= 1
                 end
             end)
             row("Pescar na base ancorada", function(_, p)
-                local q = point(m.h)
+                local q = same(m.h, m.c) and point(m.h)
                 if not q or near(p, q) > 7 or D.time < D.nextFish then
                     toast("Aguarde perto da base")
                     return

@@ -66,7 +66,16 @@ local function deliveryTick(me, p)
     end
     local c = D.campaign.garage[a.id]
     local q = a.q
-    if not c or owned(a.id) or near(q, p) > 20 or S.clock - a.start > 10 then
+    if
+        not c
+        or not c.favorite
+        or c.stripped
+        or owned(a.id)
+        or S.interior ~= 0
+        or vehicle_of(me)
+        or near(q, p) > 20
+        or S.clock - a.start > 10
+    then
         finishDelivery("Entrega encerrada. Verifique o local")
         return
     end
@@ -90,7 +99,7 @@ local function deliveryTick(me, p)
             c.id = a.id
             links()[found], c.pos, c.seen, c.prev = c, point(found), D.time, nil
             if c.fuel then
-                X.set_fuel(found, c.fuel)
+                O.applyFuel(found, c.fuel)
             end
             finishDelivery("Entregue: " .. a.id)
         end

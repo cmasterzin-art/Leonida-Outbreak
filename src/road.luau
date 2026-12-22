@@ -5,7 +5,7 @@ local function roadRows(row)
         row(label .. " / " .. cost .. " pecas", function(me, p)
             local h = X.nearest_car(me, 5)
             local c = h and vehicle(h)
-            if not c or not pin(c) then
+            if not c or c.stripped or not pin(c) then
                 toast("Aproxime-se de um veiculo")
                 return
             end

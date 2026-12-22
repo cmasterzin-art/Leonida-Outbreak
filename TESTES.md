@@ -1,4 +1,4 @@
-# Validação manual • 2.0.0-rc.1
+# Validação manual • 2.0.0-rc.2
 
 Use uma cópia do save de história e preserve o JSON do mod antes de alternar campanhas. Mantenha o jogo offline. Para reproduzir uma falha, registre a versão, modo, dia, local, quantidade de infectados, última ação e trecho correspondente de vise.log.
 
@@ -14,6 +14,16 @@ Use uma cópia do save de história e preserve o JSON do mod antes de alternar c
 - [ ] Teste saque, coleta de gasolina, blindagem e reparo com um veículo descartável. Repita com um barco para verificar carga e descanso móvel.
 - [ ] Saqueie uma loja e marque o endereço. Feche a mochila, salve na central, desligue e reinicie. Confira recursos, ferimentos, comunidade, estruturas e os itens restantes da loja.
 - [ ] Desligue e confira trânsito, clima, polícia, HUD e limpeza de objetos. Se houver instabilidade, reduza o limite para seis.
+
+## Regressões da RC1
+
+- [ ] Em uma cópia de campanha da RC1, reabra o inventário e confira o abrigo, os veículos e o capítulo em curso. Salve e reabra mais uma vez.
+- [ ] Abra a mochila pelo F4. Alterne entre mochila e central com teclado e controle. Verifique se apenas um painel recebe cada comando.
+- [ ] Funde um posto antes de registrar o primeiro abrigo. Teste o consumo de cada rede e confira se o abrigo pode ser registrado.
+- [ ] Em Alone, confira se os moradores ficam suspensos e os pactos bloqueados. Volte a Survival e verifique o histórico.
+- [ ] Morra em dois locais e selecione a primeira mochila no Mapa. Recupere o conteúdo e confira a segunda após salvar.
+- [ ] Em uma cópia descartável de Hardcore, desligue após a morte e antes de renascer. Confirme que a campanha permanece encerrada ao reabrir e que só a segunda confirmação de Recomeçar a apaga.
+- [ ] Tente vincular um carro ocupado e depois um com entrega pendente. Confira que o registro e o combustível do veículo original continuam intactos.
 
 ## Em campanhas de teste separadas
 

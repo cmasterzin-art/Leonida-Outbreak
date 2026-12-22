@@ -24,7 +24,11 @@ assert(R.guide == 13)
 local cost = 3
 vise.perf = {
     stats = function()
-        return { scripts = { { name = "leonida_outbreak.luau", avg_ms = cost, max_ms = 4, memory_kb = 1024 } } }
+        return {
+            scripts = {
+                { name = "leonida_outbreak.luau", avg_ms = cost, max_ms = 4, memory_kb = 1024 },
+            },
+        }
     end,
 }
 O.sample(31)
@@ -34,13 +38,20 @@ O.sample(31)
 assert(not R.economy)
 local baseline = copy(v.towns)
 local safest, danger = 0, 0
+local histories = {}
 for seed = 1, 99 do
+    local history = {}
     v.towns = copy(baseline)
     v.seed = seed
     for day = 1, 180 do
         D.time = 1200 * (day - 1)
         advance()
         O.regionDay(v)
+        if day <= 7 then
+            for _, town in v.towns do
+                table.insert(history, town.stock)
+            end
+        end
         for _, t in v.towns do
             assert(
                 t.pop >= 2
@@ -59,6 +70,9 @@ for seed = 1, 99 do
             end
         end
     end
+    local key = table.concat(history, ",")
+    assert(not histories[key], "duplicate first-week seed")
+    histories[key] = true
 end
 assert(safest > 0 and danger > 0)
 print(

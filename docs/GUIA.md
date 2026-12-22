@@ -1,4 +1,4 @@
-# Guia de teste • 2.0.0-rc.1
+# Guia de teste • 2.0.0-rc.2
 
 Use o modo história offline em um save descartável, fora de missões. A montagem usa a base [Leonida Zombie 1.1.0 de RavnVarg](https://github.com/MrInvidioso/Leonida-Zombie/tree/8332120a95ce2c3db37c70cb5584acac9b412f71). O ambiente de destino é Windows x64, GTA VI 1.0.2.1, Vodka e [VISE 0.9.1](https://github.com/letilav0/VISE/releases/tag/v0.9.1). Feche o jogo antes de instalar. O instalador requer Python 3.10+.
 
@@ -14,7 +14,7 @@ python tools/campanhas.py $destino listar
 
 O comando de restauração é `python tools/campanhas.py $destino restaurar 1`. Ele preserva o arquivo substituído com extensão .bak e carimbo de tempo. O gerenciador só manipula o JSON do mod. Os três slots são cópias manuais e não recebem o progresso seguinte até o próximo comando salvar.
 
-No checkout use `python build.py --install $destino`. No pacote privado já montado use `python instalar.py $destino`. Não mantenha outra cópia do mod ou da base ativa.
+No checkout use `python build.py --install $destino`. Nos pacotes extraídos da release ou de uso privado, use `python instalar.py $destino`. O instalador da release baixa e verifica a base e a mídia. O pacote privado já contém a montagem e pode ser usado offline. Não mantenha outra cópia do mod ou da base ativa.
 
 A primeira gravação converte os esquemas 1 e 2 para 3. Para reverter, restaure o script, o INI e o JSON anteriores como conjunto com o jogo fechado. Versões anteriores podem sobrescrever um JSON do esquema 3. Confira o backup em `outbreak-backup` antes de abrir o jogo antigo. A restauração não recupera pedestres removidos nem desfaz gravações no save de história.
 
@@ -23,7 +23,7 @@ A primeira gravação converte os esquemas 1 e 2 para 3. Para reverter, restaure
 1. Abra F4 → Extensions & Custom Menus → Leonida Outbreak. Escolha Survival. Ative e feche F4. Alt+K abre a central. Use setas, Enter e Backspace. No controle, experimente LB + direcional para cima, direcional, A e B. O mundo continua correndo.
 2. Com Alt+R, escolha um dos cinco canais e aceite um chamado. Vá ao marcador. Quando o indicador apontar Alt+R, abra Rádio para consultar a defesa, entregar recursos ou recolher e retornar. A opção Abandonar custa 5 de reputação. Extraction e ocorrências simultâneas ocupam o canal.
 3. Em Arquivo do cais, selecione Investigar para começar a história. Cumprir a mesma missão avulsa não avança o arquivo. Escolha a resposta após cada capítulo. O relatório registra as decisões. O epílogo mantém o jogo livre.
-4. Alt+M abre o mapa. O Atlas, página 14, permite ligar o diretor adaptativo, mudar a semente da produção regional e conferir estoques, risco, mortes e travessia. A semente não controla o motor inteiro.
+4. Alt+M abre o mapa. Use Enter em Mochila para alternar entre até seis perdas e marque o corpo selecionado. Com o portador eliminado, vá a pé até 6 m do ponto e escolha Recuperar mochila. O Atlas, página 14, permite ligar o diretor adaptativo, mudar a semente da produção regional e conferir estoques, risco, mortes e travessia. A semente não controla o motor inteiro.
 5. Em Diplomacia, ligue patrulhas para testar o visitante local e expedições com deslocamento local. Com um aliado e reputação 60, doe cinco provisões para obter defesa por três dias. Na Comunidade, selecione Grupo para deixar o morador trabalhar conforme seu ofício.
 6. Em Construção, funde até três postos fora do abrigo por seis sucatas cada. O raio de construção é de 35 m por posto. O limite de 20 peças vale para todo o mapa. Teste a amostra 3D longe de pessoas. Confirme perto da peça ou cancele antes de sair. Ajustar por vizinho usa as medidas e a orientação da peça próxima.
 7. Alt+V abre Veículos. O primeiro uso do motor registra um ID até o limite de 48. Carga é individual. O depósito do carro pessoal da base continua separado. Após reiniciar, selecione Registro e use Vincular antes de entrar em um carro livre do mesmo modelo. Isso também recupera o registro antigo compartilhado. Confira o ID antes de confirmar.

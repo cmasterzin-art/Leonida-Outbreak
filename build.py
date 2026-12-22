@@ -81,7 +81,6 @@ def compose(source):
     after(6011,'        X.out.noise(radius)')
     after(6175,'''    if S.last_hp and S.health>0 and S.health<S.last_hp-2 then S.outDamage=S.clock+0.4 end
     if S.outDamage and S.clock>S.outDamage then S.outDamage=false end''')
-    after(6210,'        X.out.death()')
     after(6332,"""        if not S.outFault then
             local ok,err=pcall(X.out.tick,me,step)
             if not ok then
@@ -132,49 +131,125 @@ def build(source=None, archive=None):
     print('Montagem validada:',len(files),'arquivos,',len(script),'bytes de Luau')
     return files
 
-def install(target, files):
-    ini=target/'vise.ini'
-    scripts=target/'scripts'
-    for path in [ini,target/'plugins/vise-luau.asi',target/'plugins/vise-menu.asi',scripts/'lib/ui_kit.luau',scripts/'lib/debug_draw.luau']:
+MODULES = ('ui_kit', 'debug_draw', 'menu_bridge', 'prompt_helpers')
+
+
+def preflight(target):
+    scripts = target/'scripts'
+    required = [target/'vise.ini', target/'plugins/vise-luau.asi', target/'plugins/vise-menu.asi']
+    for path in required:
         if not path.is_file():
             raise ValueError(f'Instale VISE 0.9.1 primeiro. Ausente: {path}')
+    pending = list(MODULES)
+    visited = set()
+    while pending:
+        module = pending.pop()
+        if module in visited:
+            continue
+        visited.add(module)
+        path = scripts/'lib'/(module+'.luau')
+        if not path.is_file():
+            raise ValueError(f'Biblioteca VISE ausente: {path}')
+        for line in path.read_text(encoding='utf-8-sig').splitlines():
+            if not line.lstrip().startswith('--'):
+                pending.extend(re.findall(r"""\brequire\(\s*["'](\w+)["']\s*\)""", line))
     if (scripts/'leonida_zombie.luau').exists():
         raise ValueError('Desative a base independente antes de instalar Outbreak.')
-    if ANIM in files and not (target/"plugins/vise-vfs.asi").is_file():
+
+
+def configure(raw):
+    # Change only the Luau section. Keep comments, line endings, BOM and higher limits.
+    text = raw.decode('utf-8')
+    prefix = '\ufeff' if text.startswith('\ufeff') else ''
+    lines = text.removeprefix(prefix).splitlines(keepends=True)
+    newline = '\r\n' if '\r\n' in text else '\n'
+    limits = {'max_source_bytes': 524288, 'max_storage_bytes': 262144}
+    start = None
+    found = set()
+    in_luau = False
+    for i, line in enumerate(lines):
+        section = re.match(r'\s*\[([^\]]+)\]', line)
+        if section:
+            in_luau = section[1].strip().lower() == 'luau'
+            if in_luau:
+                start = i+1
+        elif in_luau:
+            field = re.match(r'\s*(\w+)\s*=\s*(\d+)', line)
+            if field and field[1].lower() in limits:
+                key = field[1].lower()
+                found.add(key)
+                lines[i] = line[:field.start(2)] + str(max(int(field[2]), limits[key])) + line[field.end(2):]
+    if start is None:
+        if lines and not lines[-1].endswith('\n'):
+            lines[-1] += newline
+        lines.append('[luau]'+newline)
+        start = len(lines)
+    if not lines[start-1].endswith('\n'):
+        lines[start-1] += newline
+    lines[start:start] = [f'{k} = {v}{newline}' for k,v in limits.items() if k not in found]
+    return (prefix+''.join(lines)).encode('utf-8')
+
+
+def install(target, files):
+    from tempfile import NamedTemporaryFile
+    preflight(target)
+    ini = target/'vise.ini'
+    scripts = target/'scripts'
+    if ANIM in files and not (target/'plugins/vise-vfs.asi').is_file():
         print("Aviso: vise-vfs.asi ausente. Clipes personalizados dependem desse plugin.")
-    cfg=ini.read_text(encoding='utf-8-sig')
-    for key,value in [('max_source_bytes',524288),('max_storage_bytes',262144)]:
-        pat=r'(?im)^'+key+r'\s*=\s*(\d+)[^\n]*'
-        if re.search(pat,cfg):
-            cfg=re.sub(pat,lambda m: f'{key} = {max(value,int(m[1]))}',cfg)
-        else:
-            if '[luau]' not in cfg: cfg+='\n[luau]\n'
-            cfg=cfg.replace('[luau]',f'[luau]\n{key} = {value}',1)
-    backup=target/'outbreak-backup'
+    desired = {ini: configure(ini.read_bytes())}
+    for path in sorted(files, key=lambda p:p.endswith('.luau')):
+        desired[(target if path == ANIM else scripts)/path] = files[path]
+    previous = {p: p.read_bytes() if p.exists() else None for p in desired}
+    changes = [p for p in desired if previous[p]!=desired[p]]
+    if not changes:
+        print('Instalacao ja conferida em', scripts)
+        return
+    backup = target/'outbreak-backup'
     backup.mkdir(exist_ok=True)
-    data=scripts/'.data'/(NAME+'.json')
-    active=scripts/(NAME+'.luau')
-    if active.exists() and active.read_bytes()!=files[NAME+'.luau']:
-        prior=backup/(f'before-{VERSION}-'+hashlib.sha256(active.read_bytes()).hexdigest()[:12])
-        prior.mkdir(exist_ok=True)
+    data = scripts/'.data'/(NAME+'.json')
+    active = scripts/(NAME+'.luau')
+    if active.exists() or data.exists():
+        digest = hashlib.sha256(previous.get(active) or b'').hexdigest()[:12]
+        prior = backup/f'before-{VERSION}-{digest}'
+        if prior.exists():
+            from datetime import datetime
+            prior = prior.with_name(prior.name+datetime.now().strftime('-%Y%m%d-%H%M%S-%f'))
+        prior.mkdir()
         for file in (data,active,ini):
-            if file.exists() and not (prior/file.name).exists():
+            if file.exists():
                 shutil.copy2(file,prior/file.name)
     if not (backup/'vise.ini').exists():
         shutil.copy2(ini,backup/'vise.ini')
-    ini.write_bytes(cfg.encode())
-    for path in sorted(files, key=lambda p:p.endswith('.luau')):
-        dest=(target if path == ANIM else scripts)/path
+
+    def replace(dest, raw):
         dest.parent.mkdir(parents=True,exist_ok=True)
-        if dest.exists() and dest.read_bytes()!=files[path]:
-            old=backup/path
-            old.parent.mkdir(parents=True,exist_ok=True)
-            if not old.exists(): shutil.copy2(dest,old)
-        tmp=dest.with_suffix(dest.suffix+'.outbreak-tmp')
-        tmp.write_bytes(files[path])
-        tmp.replace(dest)
-        if dest.read_bytes()!=files[path]: raise IOError(path)
+        tmp = None
+        try:
+            with NamedTemporaryFile(dir=dest.parent, suffix='.outbreak-tmp', delete=False) as f:
+                tmp = Path(f.name)
+                f.write(raw)
+            tmp.replace(dest)
+        finally:
+            if tmp:
+                tmp.unlink(missing_ok=True)
+
+    written = []
+    try:
+        for dest in changes:
+            replace(dest,desired[dest])
+            written.append(dest)
+            if dest.read_bytes()!=desired[dest]:
+                raise IOError(dest)
+    except Exception:
+        for dest in reversed(written):
+            if previous[dest] is None:
+                dest.unlink(missing_ok=True)
+            else:
+                replace(dest,previous[dest])
+        raise
     print('Instalacao conferida em',scripts)
+
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

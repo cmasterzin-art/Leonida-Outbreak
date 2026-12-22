@@ -3,7 +3,12 @@
 local function regionDay(v)
     local seed = v.seed or 1
     for i, t in v.towns do
-        local roll = (seed * 37 + i * 17 + D.day * 13) % 11
+        -- Mix the complete seed before mapping to eleven outcomes. Reducing
+        -- the seed modulo eleven directly gave 99 choices only 11 histories.
+        local state = bit32.bxor(seed * 2654435761, i * 2246822519, D.day * 3266489917)
+        state = bit32.bxor(state, bit32.lshift(state, 13))
+        state = bit32.bxor(state, bit32.rshift(state, 17))
+        local roll = bit32.bxor(state, bit32.lshift(state, 5)) % 11
         local need = math.ceil(t.pop / 4)
         local production = if roll < 3 then 1 else 2 + roll % 4
         if t.stock < 6 and t.pop <= 8 then

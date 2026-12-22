@@ -9,6 +9,7 @@ local function owned(id)
             return h
         end
     end
+    return nil
 end
 local function pin(c)
     if c.id then
@@ -51,25 +52,28 @@ local function registryRows(row)
         return
     end
     row("Registro " .. id .. " / carga " .. #saved.hold.items, function()
-        R.carIndex = table.find(ids, id) % #ids + 1
+        R.carIndex = (table.find(ids, id) or 1) % #ids + 1
     end)
     row("Vincular ao veiculo proximo do mesmo modelo", function(me)
         local h = X.nearest_car(me, 5)
         local c = h and O.vehicle(h)
-        if not c or c.id or owned(id) or (saved.model or id) ~= c.model then
+        if
+            not c
+            or c.id
+            or owned(id)
+            or driver_of(h)
+            or vehicle_of(me) == h
+            or R.delivery
+            or (saved.model or id) ~= c.model
+        then
             toast("Use outro carro livre do modelo original")
             return
         end
         saved.model, saved.id, saved.prev = c.model, id, nil
         saved.pos, saved.seen = c.pos, D.time
         links()[h], R.car = saved, saved
-        if saved.fuel and X.set_fuel(h, saved.fuel) then
-            if S.fuel[h] then
-                S.fuel[h].last = saved.fuel
-            end
-            if is_my_car(h) then
-                S.mycar_fuel = saved.fuel
-            end
+        if saved.fuel then
+            O.applyFuel(h, saved.fuel)
         end
         record("Veiculo recuperado " .. id)
     end)
@@ -92,6 +96,7 @@ local function registryRows(row)
     row("Liberar registro vazio sem melhorias", function()
         if
             R.delivery
+            or O.inFleet(saved)
             or saved.radiator
             or #saved.hold.items > 0
             or saved.mobile

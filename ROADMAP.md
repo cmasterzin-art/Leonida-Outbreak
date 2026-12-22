@@ -16,7 +16,7 @@ Acompanhe o [estado e os impedimentos](PROGRESS.md), a [auditoria da base](docs/
 
 ## Referência histórica
 
-As limitações a seguir descrevem a 1.0. Consulte [PROGRESS.md](PROGRESS.md) para o comportamento da candidata 2.0.0-rc.1.
+As limitações a seguir descrevem a 1.0. Consulte [PROGRESS.md](PROGRESS.md) para o comportamento da candidata 2.0.0-rc.2.
 
 ## Escopo da versão 1.0.0
 

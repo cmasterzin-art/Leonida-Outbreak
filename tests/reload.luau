@@ -69,3 +69,13 @@ db[bag] = nil
 local success, reason = pcall(boot)
 assert(not success and tostring(reason):find("Estado ausente: bag", 1, true))
 print("OK | schema 2 -> 3, legacy inventory, failed bag write and missing active bag")
+db[bag] = false
+success, reason = pcall(boot)
+assert(not success and tostring(reason):find("Inventario ausente: bag", 1, true))
+db[bag] = { level = 1, items = {} }
+local regions = "lo_" .. active .. "_regions"
+db[regions][1].camp =
+    { owner = 1, guards = 1, x = 1, y = 2, z = 3, battle = { enemy = 99, n = 2, untilTime = 110 } }
+success, reason = pcall(boot)
+assert(not success and tostring(reason):find("Batalha invalida", 1, true))
+print("OK | reject invalid active inventory and unknown battle faction before play")

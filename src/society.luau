@@ -141,12 +141,18 @@ local function societyRows(row, t)
     row("Patrulhas locais: " .. (v.patrols and "sim" or "nao"), function()
         v.patrols = not v.patrols
     end)
+    if v.mode == 12 then
+        return
+    end
     row("Negociar com patrulha: 1 peca por 3 provisoes", function(_, p)
         local a = R.visitors[1]
         local q = a and a.ped and point(a.ped)
         local owner = v.towns[v.towns[R.zone].owner]
         if
-            not q
+            not v.patrols
+            or not q
+            or not same(a.ped, a)
+            or is_dead(a.ped)
             or near(q, p) > 6
             or a.faction ~= owner.name
             or owner.rep < 0

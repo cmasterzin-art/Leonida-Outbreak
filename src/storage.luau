@@ -138,6 +138,12 @@ local function restorePages()
                 total += 1
             end
             assert(total == v.entries[name], "Pagina incompleta: " .. name)
+            if name == "fallen" then
+                assert(total <= 6, "Mochilas em excesso")
+                for id = 1, total do
+                    assert(data[id], "Indice de mochila invalido")
+                end
+            end
         end
         v[name] = data
     end
@@ -234,7 +240,7 @@ function O.save()
     return save_state()
 end
 function O.commit(base)
-    if S.held then
+    if S.held or S.handingOff then
         return false
     end
     local ok, err = pcall(persist, base)

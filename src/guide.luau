@@ -15,7 +15,7 @@ do
         "Historia",
         "Progresso",
     }
-    local traits = {
+    local descriptions = {
         "Tenta cercar por tras",
         "Deixa gas por 45 s",
         "Persegue por mais tempo",
@@ -108,7 +108,7 @@ do
             row("Corredor / perigoso a noite")
             row("Dormente / evite passar perto")
             for i, name in types do
-                row(name .. " / " .. traits[i])
+                row(name .. " / " .. descriptions[i])
             end
         elseif k == 3 then
             row("Custo em sucata / funcao")
@@ -195,7 +195,7 @@ do
             for i, a in chapters do
                 row(i .. " / " .. a[1])
                 if i <= (v.chapter or 0) then
-                    row(a[4 + tonumber(v.decisions:sub(i, i))])
+                    row(a[if v.decisions:sub(i, i) == "1" then 5 else 6])
                 else
                     row("Investigue pelo Arquivo do cais")
                 end

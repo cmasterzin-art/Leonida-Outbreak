@@ -275,15 +275,32 @@ local function rows()
         roadRows(row)
         O.fleetRows(row)
     elseif R.tab == 7 then
-        local f = v.fallen[#v.fallen]
+        local i = math.clamp(R.fallenIndex or #v.fallen, 1, math.max(1, #v.fallen))
+        local f = v.fallen[i]
         row("Setor    " .. groups[R.zone] .. "    Horda    " .. (R.nearest or 0) .. " m")
-        row("Marcar ultimo corpo", function()
+        if f then
+            row(
+                "Mochila "
+                    .. i
+                    .. "/"
+                    .. #v.fallen
+                    .. " | Dia "
+                    .. f.day
+                    .. " | "
+                    .. #f.items
+                    .. " itens",
+                function()
+                    R.fallenIndex = i % #v.fallen + 1
+                end
+            )
+        end
+        row("Marcar corpo selecionado", function()
             if f then
                 mark(f, "Pertences de " .. f.name)
             end
         end)
-        row("Recuperar mochila", function(_, p)
-            if not f or not f.cleared or near(p, f) > 6 then
+        row("Recuperar mochila", function(me, p)
+            if vehicle_of(me) or not f or not f.cleared or near(p, f) > 6 then
                 toast("Elimine o portador e aproxime-se a 6 m")
                 return
             end
@@ -449,6 +466,7 @@ function O.stop()
 end
 function O.restart()
     R.links, R.registryFull, R.carIndex, R.bandTime = nil, nil, nil, nil
+    R.fallenIndex, R.successor, R.burn, R.order, R.channel = nil, nil, nil, nil, nil
     initCampaign()
     advance()
 end
@@ -493,7 +511,7 @@ local function input(me)
     local function key(name)
         return if pad[name] then btn(pad[name], name) else vise.input.just_pressed(name)
     end
-    if S.talk or S.was_dead then
+    if S.open or S.talk or S.was_dead or is_dead(me) then
         R.visible = false
         return
     end
@@ -534,6 +552,9 @@ local function input(me)
         local p = point(me)
         if p then
             list[R.cursor].run(me, p)
+            if S.open then
+                R.visible = false
+            end
             if R.tab ~= 15 then
                 save_state()
             end
@@ -595,6 +616,9 @@ function O.lighting()
             1.4
         )
     end
+end
+function O.panelOpen()
+    return R.visible
 end
 function O.input(me)
     O.lighting()

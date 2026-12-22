@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from tools.campanhas import transfer
-from build import install, NAME
+from build import install, NAME, MODULES, configure, preflight
 
 
 class TestOffline(unittest.TestCase):
@@ -14,7 +14,7 @@ class TestOffline(unittest.TestCase):
             raw = b'{"outbreak1":{"schema":1,"day":1,"members":[]}}'
             active.write_bytes(raw)
             for path in ["vise.ini","plugins/vise-luau.asi","plugins/vise-menu.asi",
-                         "scripts/lib/ui_kit.luau","scripts/lib/debug_draw.luau"]:
+                         *(f"scripts/lib/{m}.luau" for m in MODULES)]:
                 (target/path).parent.mkdir(exist_ok=True,parents=True)
                 (target/path).touch()
             install(target,{NAME+".luau":b"first"})
@@ -28,6 +28,42 @@ class TestOffline(unittest.TestCase):
             self.assertEqual(active.read_bytes(),raw)
             self.assertEqual(next(active.parent.glob("*.bak")).read_bytes(),b"damaged")
 
+
+    def test_config_scope_and_reinstall(self):
+        original = b"\xef\xbb\xbf[other]\r\nmax_storage_bytes = 1\r\n[luau]\r\n  max_source_bytes = 800000 ; keep\r\n  max_storage_bytes=1024 ; raise\r\n"
+        result = configure(original)
+        self.assertEqual(result, original.replace(b"1024",b"262144"))
+        self.assertEqual(configure(result),result)
+        self.assertIn(b"[luau]\nmax_source_bytes",configure(b"[luau]"))
+
+    def test_install_rollback(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ["vise.ini","plugins/vise-luau.asi","plugins/vise-menu.asi",
+                         *(f"scripts/lib/{m}.luau" for m in MODULES)]:
+                path = root/name
+                path.parent.mkdir(exist_ok=True,parents=True)
+                path.touch()
+            ui = root/"scripts/lib/ui_kit.luau"
+            ui.write_text('local example = require("ui_kit_missing")')
+            with self.assertRaisesRegex(ValueError,"ui_kit_missing"):
+                preflight(root)
+            ui.write_text("")
+            script = root/"scripts"/(NAME+".luau")
+            script.write_bytes(b"old")
+            previous = Path.replace
+            def fail_write(src,dest):
+                if dest == script:
+                    raise PermissionError("locked")
+                return previous(src,dest)
+            with patch.object(Path,"replace",fail_write):
+                with self.assertRaises(PermissionError):
+                    install(root,{NAME+"/radio/1.wav":b"new",NAME+".luau":b"update"})
+            self.assertEqual(script.read_bytes(),b"old")
+            self.assertEqual((root/"vise.ini").read_bytes(),b"")
+            self.assertFalse((root/"scripts"/NAME/"radio/1.wav").exists())
+            self.assertFalse(list(root.rglob("*.outbreak-tmp")))
 
     def test_backup_banks(self):
         import json
@@ -45,7 +81,8 @@ class TestOffline(unittest.TestCase):
             data["outbreak1"]["campaign"]["regionPage"] = True
             data["lo_2_regions"] = [{} for _ in range(7)]
             for name in ("survival", "cane", "bag", "mycar", "stash", "locker", "safehouse", "mycar_fuel", "config"):
-                data["lo_2_state_"+name] = False
+                data["lo_2_state_"+name] = ({"items": []} if name in ("bag","stash","locker")
+                    else {} if name in ("config","survival") else False)
             path.write_text(json.dumps(data))
             transfer(root, 3, False)
             slot = root/"outbreak-backup/campanha-3.json"
@@ -81,7 +118,7 @@ class TestPackage(unittest.TestCase):
                 z.extractall(contents)
             target = root / "vodka"
             for name in ["vise.ini", "plugins/vise-luau.asi", "plugins/vise-menu.asi",
-                         "scripts/lib/ui_kit.luau", "scripts/lib/debug_draw.luau"]:
+                         *(f"scripts/lib/{m}.luau" for m in MODULES)]:
                 path = target / name
                 path.parent.mkdir(exist_ok=True, parents=True)
                 path.touch()
@@ -124,3 +161,25 @@ class TestCatalog(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         catalog(folder)
+
+
+class TestRelease(unittest.TestCase):
+    def test_release_does_not_bundle_upstream(self):
+        import subprocess
+        import sys
+        import zipfile
+        from tools.release import package
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root/"release.zip"
+            package(path)
+            with zipfile.ZipFile(path) as archive:
+                self.assertIsNone(archive.testzip())
+                self.assertTrue(all(not f.startswith(("build/", "scripts/")) for f in archive.namelist()))
+                self.assertFalse(any(f.endswith((".exe", ".asi", ".png", ".dll")) for f in archive.namelist()))
+                self.assertEqual(9, sum(f.endswith(".wav") for f in archive.namelist()))
+                archive.extractall(root)
+            (root/"assets/radio/1.wav").write_bytes(b"bad")
+            result = subprocess.run([sys.executable, root/"instalar.py", root], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"assets/radio/1.wav",result.stderr)

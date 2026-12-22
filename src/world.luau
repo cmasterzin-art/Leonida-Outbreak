@@ -168,7 +168,7 @@ function O.sample(dt)
 end
 function O.canMove()
     for _, b in D.builds do
-        if S.safe and near(b, S.safe) >= 65 then
+        if not S.safe or O.powerGrid(b) ~= D or near(b, S.safe) >= 65 then
             continue
         end
         toast("Desmonte as estruturas antes de mudar a base")

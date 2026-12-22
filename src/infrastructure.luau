@@ -105,14 +105,16 @@ do
         local ok, found =
             call("PATH::GET_SAFE_COORD_FOR_PED", "v3,b,buf,i32->b", x, y, z, true, out, 0)
         if ok and found then
-            local q = { x = buffer.readf32(out, 0), y = buffer.readf32(out, 4), z = buffer.readf32(
-                out,
-                8
-            ) }
+            local q = {
+                x = buffer.readf32(out, 0),
+                y = buffer.readf32(out, 4),
+                z = buffer.readf32(out, 8),
+            }
             if dist3(x, y, z, q.x, q.y, q.z) < 27 then
                 return q
             end
         end
+        return nil
     end
     function O.powerGrid(b)
         for _, post in D.campaign.posts or {} do
@@ -132,6 +134,7 @@ do
                 end
             end
         end
+        return nil
     end
     function O.postPower(p, dt)
         local v = D.campaign

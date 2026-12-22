@@ -81,6 +81,17 @@ function O.infected(h, z)
 end
 function O.corpse(h, z)
     O.stopClip(h)
+    if z.heir then
+        local f = z.heir
+        if table.find(D.campaign.fallen, f) then
+            f.cleared = true
+            record("Mochila liberada. Recupere na central")
+        end
+        z.heir = nil
+        if R.revenant == h then
+            R.revenant = nil
+        end
+    end
     local q = point(h)
     if not q then
         return
@@ -91,14 +102,6 @@ function O.corpse(h, z)
         q.untilTime = D.time + 45
         D.campaign.gas = q
         record("Nuvem contaminada. Afaste-se 9 m")
-    end
-    if z.heir then
-        local f = D.campaign.fallen[z.heir]
-        if f then
-            f.cleared = true
-            record("Mochila liberada. Recupere na central")
-        end
-        R.revenant = nil
     end
 end
 function O.lieLow(z)
@@ -163,7 +166,7 @@ local function injuredLeg(h, z)
 end
 function O.track(h, z, me, d, x, y, height, mx, my, mz)
     local k = z.kind
-    O.animate(h,z,d)
+    O.animate(h, z, d)
     if S.clock < (z.watch or 0) then
         return z.sleeping == true
     end
@@ -192,7 +195,7 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
             z.fed, z.eating = R.scentEnd, S.clock + 5
             call("TASK::CLEAR_PED_TASKS", "h,b->", h, true)
         end
-        O.animate(h,z,d)
+        O.animate(h, z, d)
         if S.clock < z.eating then
             return true
         end
@@ -237,7 +240,7 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
         z.last = { x = mx, y = my, z = mz }
         z.seenAt = S.clock
     end
-    if k == "swimmer" and R.swimming and not z.aware then
+    if k == "swimmer" and R.swimming and d < 55 and not z.aware then
         X.become_aware(h, z, me)
     end
     if k == "sleeper" and not z.aware then
@@ -287,7 +290,13 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
             hurt(me, 0.022)
             R.burn = S.clock + 4
         end
-        if R.car and d < 7 and S.clock > (z.hitCar or 0) then
+        if
+            R.car
+            and R.car.pos
+            and near(R.car.pos, { x = x, y = y, z = height }) < 5
+            and d < 7
+            and S.clock > (z.hitCar or 0)
+        then
             z.hitCar = S.clock + 4
             R.car.armor = math.max(0, R.car.armor - 1)
             if R.car.armor == 0 then
@@ -307,11 +316,11 @@ function O.track(h, z, me, d, x, y, height, mx, my, mz)
                 0
             )
         end
-        if S.safe and X.safe_dist(x, y) < 70 then
+        if #D.builds > 0 and d < 95 then
             for _, b in D.builds do
                 if
                     not b.open
-                    and (b.kind == "barricada" or b.kind == "portao" or b.kind == "cerca" or b.kind == "muro")
+                    and (b.kind == "barricada" or b.kind == "portao" or b.kind == "cerca" or b.kind == "muro" or b.kind == "eletrica")
                     and near(b, { x = x, y = y, z = height }) < 2.5
                     and S.clock > (z.bash or 0)
                 then
@@ -417,7 +426,8 @@ function O.succession(me)
             table.remove(v.fallen, 1)
         end
     end
-    v.wounds, v.fracture = {}, false
+    R.fallenIndex, R.successor, R.burn = nil, nil, nil
+    v.wounds, v.fracture, v.pain = {}, false, nil
     v.deaths = (v.deaths or 0) + 1
     v.bitten = nil
     v.memorial = v.memorial or {}
@@ -429,7 +439,7 @@ function O.succession(me)
         v.ended = true
         S.want_on = false
         record("Hardcore encerrado. Reinicie no F4")
-    elseif #D.members > 0 then
+    elseif v.mode ~= 12 and #D.members > 0 then
         local idx = math.clamp(R.selected, 1, #D.members)
         local m = table.remove(D.members, idx)
         removeActor(R.actors[m])
@@ -466,7 +476,7 @@ local function remnants(p)
             end
             if found then
                 R.revenant = found
-                S.zombies[found].heir = i
+                S.zombies[found].heir = f
                 X.become_aware(found, S.zombies[found], player_ped())
                 record("Infectado com os pertences de " .. f.name)
             elseif near(f, p) < 4 and D.day > f.day then

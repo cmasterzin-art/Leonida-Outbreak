@@ -21,19 +21,16 @@ local function scenery(q, index, p)
             local z = ground_z(x, q.y, q.z)
             if z and math.abs(z - q.z) < 4 then
                 local plan = plans[scenes[index][i]]
-                table.insert(
-                    R.scene,
-                    {
-                        x = x,
-                        y = q.y,
-                        z = z,
-                        model = plan[2],
-                        kind = plan[1],
-                        hp = 1,
-                        angle = 90,
-                        open = true,
-                    }
-                )
+                table.insert(R.scene, {
+                    x = x,
+                    y = q.y,
+                    z = z,
+                    model = plan[2],
+                    kind = plan[1],
+                    hp = 1,
+                    angle = 90,
+                    open = true,
+                })
             end
         end
     end
@@ -48,6 +45,7 @@ local function missing(id)
             return m
         end
     end
+    return nil
 end
 local function closeCall(success)
     local v = D.campaign
@@ -124,7 +122,11 @@ local function signalTick(p, dt)
     if R.route ~= dest then
         mark(dest, def[1])
     end
-    if not a.chapter then
+    if a.step == 3 then
+        if R.scene or R.wreck then
+            clearScene()
+        end
+    elseif not a.chapter then
         scenery(a.q, def[3], p)
     elseif D.campaign.scenery and a.step ~= 3 and S.interior == 0 then
         O.wreck(a.q, def[3], p)
@@ -215,7 +217,7 @@ local function radioRows(row)
                 return
             end
             if n == 0 then
-                O.cancelWreck()
+                clearScene()
                 a.step = 3
                 mark(a.start, "Volte ao ponto inicial")
             else

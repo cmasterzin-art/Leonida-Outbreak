@@ -47,6 +47,7 @@ print("OK | refuse future, truncated and missing-page saves", flush=True)
 run(b"local function boot()", script, b"return X.out end", fixture("reload"))
 run(script, fixture("soak"))
 run(script, b"local function rc()", fixture("rc"), b"end rc()")
+run(script, b"local function review()", fixture("review"), b"end review()")
 
 # Optional path to a VISE source checkout enables real ScriptStorage round trips.
 scenario.write_bytes(b"\n".join([fixture("mock"),script,b"local function capacity()",fixture("capacity"),b"end capacity()"]))

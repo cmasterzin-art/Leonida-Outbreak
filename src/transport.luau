@@ -40,6 +40,35 @@ function O.savedFuel(h)
     if c and c.id and c.model == model_of(h) then
         return c.fuel
     end
+    return nil
+end
+function O.refueled(h, frac)
+    local c = vehicle(h)
+    if c then
+        if not c.id then
+            pin(c)
+        end
+        c.fuel = clamp(frac, 0, 1)
+    end
+    if is_my_car(h) then
+        S.mycar_fuel = frac
+    end
+end
+function O.applyFuel(h, frac)
+    local cap, level = X.petrol(h)
+    local prior = S.fuel[h]
+    if X.set_fuel(h, frac) then
+        if not prior and cap and cap > 0 and level then
+            prior = { orig = level / cap }
+            S.fuel[h] = prior
+        end
+        if prior then
+            prior.last = frac
+        end
+        if is_my_car(h) then
+            S.mycar_fuel = frac
+        end
+    end
 end
 function O.motor(h, frac)
     local car = vehicle(h)
@@ -47,6 +76,10 @@ function O.motor(h, frac)
         return frac
     end
     R.car = car
+    if car.stripped then
+        call("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", h, false, true, true)
+        return frac
+    end
     if not car.id and not R.registryFull then
         R.registryFull = not pin(car)
     end
@@ -109,7 +142,7 @@ function O.motor(h, frac)
 end
 function O.fix(h)
     local c = vehicle(h)
-    if c then
+    if c and not c.stripped then
         c.heat = 0
         c.body, c.engine, c.tires, c.battery, c.leak, c.prev = 100, 100, 100, 100, 0, nil
     end
@@ -126,6 +159,10 @@ local function garage(me, cmd)
         return
     end
     R.car = c
+    if c.stripped and cmd ~= 5 then
+        toast("Veiculo desmontado")
+        return
+    end
     if cmd == 1 then
         if
             vehicle_of(me)
@@ -144,10 +181,6 @@ local function garage(me, cmd)
         O.noise(100)
         record("Desmonte: 3 pecas")
     elseif cmd == 2 then
-        if c.stripped then
-            toast("Veiculo desmontado")
-            return
-        end
         if v.parts < 1 then
             toast("Precisa de uma peca")
             return

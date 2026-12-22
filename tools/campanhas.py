@@ -11,12 +11,16 @@ def inspect(path):
     raw = path.read_bytes()
     d = json.loads(raw)
     state = d.get("outbreak1") if isinstance(d, dict) else None
-    if not isinstance(state, dict) or state.get("schema") not in (1, 2, 3):
+    if not isinstance(state, dict) or type(state.get("schema")) is not int or state["schema"] not in (1, 2, 3):
         raise ValueError("Versão incompatível")
     if not isinstance(state.get("members"), (list, dict)) or not isinstance(state.get("day"), int):
         raise ValueError("Dados da campanha incompletos")
     v = state.get("campaign", {})
+    if not isinstance(v,dict):
+        raise ValueError("Campanha inválida")
     if state["schema"] >= 2:
+        if not isinstance(v.get("pages"),dict) or not isinstance(v.get("entries",{}),dict):
+            raise ValueError("Índice de páginas inválido")
         if not isinstance(v, dict) or v.get("bank") not in (1, 2):
             raise ValueError("Banco inválido")
         prefix = f"lo_{v['bank']}_"
@@ -24,6 +28,13 @@ def inspect(path):
             regions = d.get(prefix+"regions")
             if not v.get("regionPage") or not isinstance(regions, list) or len(regions) != 7:
                 raise ValueError("Banco regional inválido")
+            for name in ("bag","stash","locker"):
+                box = d.get(prefix+"state_"+name)
+                if not isinstance(box,dict) or not isinstance(box.get("items"),(list,dict)):
+                    raise ValueError("Inventário inválido em " + name)
+            for name in ("survival","config"):
+                if not isinstance(d.get(prefix+"state_"+name),dict):
+                    raise ValueError("Estado inválido em " + name)
             for name in ("survival", "cane", "bag", "mycar", "stash", "locker", "safehouse", "mycar_fuel", "config"):
                 if d.get(prefix+"state_"+name) is None:
                     raise ValueError("Estado ausente de " + name)

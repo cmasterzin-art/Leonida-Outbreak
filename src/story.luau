@@ -84,14 +84,12 @@ local function storyRows(row)
     else
         local function finish(label)
             v.ending = label
-            O.broadcast(
-                ({
-                    ["Portas abertas"] = 6,
-                    ["A travessia"] = 7,
-                    ["Tratamento aberto"] = 8,
-                    ["Silencio no cais"] = 9,
-                })[label]
-            )
+            O.broadcast(({
+                ["Portas abertas"] = 6,
+                ["A travessia"] = 7,
+                ["Tratamento aberto"] = 8,
+                ["Silencio no cais"] = 9,
+            })[label])
             record("Epilogo: " .. label)
         end
         row("Ficar e reconstruir / 2 moradores", function()
@@ -134,7 +132,7 @@ local function storyRows(row)
     O.archiveRows(row)
     for i = index - 1, 1, -1 do
         local chapter = chapters[i]
-        row(chapter[1] .. " / " .. chapter[4 + tonumber(v.decisions:sub(i, i))])
+        row(chapter[1] .. " / " .. chapter[if v.decisions:sub(i, i) == "1" then 5 else 6])
         row(chapter[4])
     end
 end

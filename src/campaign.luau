@@ -97,11 +97,62 @@ local function initCampaign()
     for _, field in { "garage", "depots", "fallen", "book", "wounds", "towns" } do
         assert(type(v[field]) == "table", "Campo de campanha invalido: " .. field)
     end
+    local function position(q)
+        return type(q) == "table"
+            and type(q.x) == "number"
+            and type(q.y) == "number"
+            and type(q.z) == "number"
+    end
     for _, town in v.towns do
+        assert(
+            type(town.name) == "string"
+                and type(town.rep) == "number"
+                and (not v.origin or position(town)),
+            "Setor incompleto"
+        )
+        if town.site then
+            assert(position(town.site) and scenes[town.site.index], "Cenario ausente no catalogo")
+        end
+        if town.camp then
+            local c = town.camp
+            assert(
+                position(c) and v.towns[c.owner] and type(c.guards) == "number",
+                "Guarnicao invalida"
+            )
+            if c.battle then
+                assert(
+                    v.towns[c.battle.enemy]
+                        and type(c.battle.n) == "number"
+                        and type(c.battle.untilTime) == "number",
+                    "Batalha invalida"
+                )
+            end
+            if c.captive then
+                assert(
+                    v.towns[c.captive.origin] and type(c.captive.deadline) == "number",
+                    "Cativeiro invalido"
+                )
+            end
+        end
         assert(
             v.towns[town.owner] and type(town.stock) == "number" and type(town.pop) == "number",
             "Setor invalido"
         )
+    end
+    if v.event then
+        assert(
+            not v.signal
+                and position(v.event.q)
+                and type(v.event.kind) == "number"
+                and v.event.kind % 1 == 0
+                and v.event.kind >= 1
+                and v.event.kind <= 13
+                and type(v.event.deadline) == "number",
+            "Ocorrencia invalida"
+        )
+    end
+    for _, post in v.posts or {} do
+        assert(position(post) and type(post.food) == "number", "Posto invalido")
     end
     if v.chapter then
         assert(
@@ -122,8 +173,8 @@ local function initCampaign()
                 and a.step >= 1
                 and a.step <= 3
                 and v.towns[a.zone]
-                and a.q.x
-                and a.start.x
+                and position(a.q)
+                and position(a.start)
                 and type(a.deadline) == "number",
             "Sinal invalido"
         )
@@ -195,13 +246,16 @@ local function advance()
         else 1
 end
 advance()
-function O.begin(me)
-    advance()
+function O.canStart()
     if D.campaign.ended then
         S.want_on = false
         record("Campanha encerrada. Reinicie pelo F4.")
-        return
+        return false
     end
+    return true
+end
+function O.begin(me)
+    advance()
     if D.campaign.mode == 3 or D.campaign.mode == 14 then
         D.campaign.hardcore = true
     end
@@ -303,6 +357,9 @@ function O.price(base)
     return math.max(500, math.ceil(base * f / 500) * 500)
 end
 local function mark(loc, msg)
+    if not loc or not loc.x then
+        return
+    end
     blip_remove(R.ping)
     R.ping = blip_at(loc.x, loc.y, loc.z)
     R.route = loc
@@ -424,7 +481,7 @@ local function daily(me, p, dt)
             local location = PLACES[math.max(1, math.floor(#PLACES * (v.evac + 1) / 4))]
             v.exit = { x = location.x, y = location.y, z = location.z }
         end
-        if not R.route then
+        if R.route ~= v.exit then
             mark(v.exit, "Extracao. Alcance o ponto marcado")
         end
         if near(p, v.exit) < 15 then

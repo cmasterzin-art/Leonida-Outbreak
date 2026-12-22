@@ -74,9 +74,10 @@ do
             return S.safe and p and near(S.safe, p) < 65
         end
         local function jobs(role)
+            if D.campaign.mode==12 then return 0 end
             local n = 0
             for _, m in D.members do
-                if m.role == role and m.hp > 0 then
+                if not m.away and m.role == role and m.hp > 0 then
                     n += 1
                 end
             end
@@ -182,13 +183,15 @@ do
             if D.nextFood <= 0 then
                 D.nextFood = 180
                 local earned = jobs("agricultor") * 2 + jobs("cacador")
-                D.rations = math.min(60, D.rations + earned)
-                D.materials = math.min(60, D.materials + jobs("mecanico"))
-                local missing = math.max(0, #D.members - D.rations)
-                D.rations = math.max(0, D.rations - #D.members)
-                D.morale = clamp(D.morale + (if missing > 0 then -6 * missing else 4), 0, 100)
-                if missing > 0 then
-                    toast("Falta comida no abrigo")
+                if D.rations<60 then D.rations = math.min(60, D.rations + earned) end
+                if D.materials<60 then D.materials = math.min(60, D.materials + jobs("mecanico")) end
+                if D.campaign.mode ~= 12 then
+                    local missing = math.max(0, #D.members - D.rations)
+                    D.rations = math.max(0, D.rations - #D.members)
+                    D.morale = clamp(D.morale + (if missing > 0 then -6 * missing else 4), 0, 100)
+                    if missing > 0 then
+                        toast("Falta comida no abrigo")
+                    end
                 end
                 if
                     not O.powered("geladeira")
