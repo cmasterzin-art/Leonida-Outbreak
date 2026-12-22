@@ -67,13 +67,16 @@ local function assign(m)
     m.order = R.order or 1
     if table.find({ 5, 6, 7, 11 }, m.order) then
         m.away = D.time + 90
+        if D.campaign.patrols and R.lastPos then
+            m.destination = atRange(R.lastPos, 70)
+        end
         record(m.name .. " partiu em expedicao")
     else
         record(m.name .. " / " .. orders[m.order])
     end
 end
 local function expedition(m, p)
-    m.away = nil
+    m.away, m.destination = nil, nil
     if rand() * 100 > m.skill + 38 then
         if not m.distress and O.dispatch(12, p, m) then
             return

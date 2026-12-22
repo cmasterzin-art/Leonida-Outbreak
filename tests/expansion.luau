@@ -141,23 +141,20 @@ for day = 1, 120 do
     end
 end
 for i = 1, 20 do
-    table.insert(
-        D.builds,
-        {
-            kind = "muro",
-            model = "test",
-            level = 3,
-            hp = 8,
-            maxHp = 12,
-            lift = 0,
-            angle = 45,
-            x = i,
-            y = 2,
-            z = 3,
-            cost = 4,
-            open = false,
-        }
-    )
+    table.insert(D.builds, {
+        kind = "muro",
+        model = "test",
+        level = 3,
+        hp = 8,
+        maxHp = 12,
+        lift = 0,
+        angle = 45,
+        x = i,
+        y = 2,
+        z = 3,
+        cost = 4,
+        open = false,
+    })
 end
 for i = 2, 6 do
     local member = copy(m)
@@ -215,3 +212,73 @@ O.requestDelivery("player", p, car.id, car)
 assert(not R.delivery)
 nearby_vehicles, ground_z, vise.native.call = oldNearby, oldGround, originalCall
 print("OK | garage queue busy, single accepted request, rebind, duplicate refused")
+O.reset()
+D, R, rows = O.inspect()
+v = D.campaign
+D.materials = 40
+R.visible = true
+S.in_safe = false
+press(4, "Amostra 3D")
+assert(R.sample and D.materials == 40)
+press(4, "Cancelar amostra")
+assert(not R.sample and D.materials == 40)
+press(4, "Amostra 3D")
+local sample = R.sample
+local prop = R.props[sample]
+prop.h = "sample"
+vise.native.call = function(k, sig, h, ...)
+    if k == "ENTITY::GET_ENTITY_MODEL" and h == "sample" then
+        return sample.model
+    end
+    return originalCall(k, sig, h, ...)
+end
+press(4, "Confirmar amostra")
+assert(not R.sample and #D.builds == 1 and D.materials == 38)
+vise.native.call = originalCall
+v.scenery = true
+v.nextEvent = D.time + 300
+O.campaign("player", p, 1)
+local site = v.towns[R.zone].site
+assert(site and not site.found)
+R.zone = 1
+for _, t in v.towns do
+    t.site = site
+end
+O.campaign("player", site, 1)
+assert(site.found)
+local total = D.rations + D.materials + v.parts
+O.campaign("player", site, 1)
+assert(total == D.rations + D.materials + v.parts)
+v.ambush = true
+assert(O.lieLow({ kind = "sleeper" }) and not O.lieLow({ kind = "sleeper", risen = true }))
+C.RISE = true
+assert(O.disturbed("z", { waitForPlayer = true }, 1, 2, 3))
+assert(not O.disturbed("z", { waitForPlayer = true }, 100, 2, 3))
+local native = vise.native.call
+vise.native.call = function(k, sig, h, a, ...)
+    if k == "PED::GET_PED_LAST_DAMAGE_BONE" then
+        buffer.writei32(a, 0, 7)
+        return true
+    end
+    if k == "ENTITY::GET_ENTITY_BONE_INDEX_BY_NAME" then
+        return 7
+    end
+    return native(k, sig, h, a, ...)
+end
+local z = { kind = "normal", lastHp = 215, aware = false }
+O.track("z", z, "player", 12, 1, 2, 3, 12, 2, 3)
+assert(z.kind == "crawler")
+vise.native.call = native
+local set = vise.storage.set
+vise.storage.set = function(k, t)
+    if k == "bag" then
+        return false
+    end
+    return set(k, t)
+end
+save_state()
+assert(R.saveError)
+vise.storage.set = set
+save_state()
+assert(not R.saveError)
+print("OK | preview, discoveries, ambush, leg damage, base save error and retry")

@@ -47,7 +47,7 @@ local function same(h, b)
         return false
     end
     local ok, v = call("ENTITY::GET_ENTITY_MODEL", "h->u64", h)
-    return ok and type(v) == "string" and v:upper() == b.model
+    return ok and type(v) == "string" and type(b.model) == "string" and v:upper() == b.model:upper()
 end
 local function find(b)
     for _, mission in { true, false } do
@@ -128,6 +128,10 @@ local function stream(b, p)
     end
 end
 local function construct(me, p, preview)
+    if R.sample then
+        toast("Confirme ou cancele a amostra")
+        return
+    end
     if not O.buildZone(p) or vehicle_of(me) then
         toast("Construa a pe na base ou no posto")
         return
@@ -195,7 +199,7 @@ local function construct(me, p, preview)
                 { color = if eligible then "green" else "red", heading = angle, seconds = 0.13 }
             )
         end
-        return
+        return if eligible then b else nil
     end
     if occupied then
         toast("Local ocupado")
@@ -341,4 +345,66 @@ local function defense(p, dt)
         D.morale = math.max(0, D.morale - force)
         D.rations = math.max(0, D.rations - 1)
     end
+end
+
+-- A fixed, non-colliding sample at the selected location. A confirmed piece
+-- takes ownership of the exact streamed object. Avoid creating a second one.
+local function cancelSample()
+    if R.sample then
+        clearProp(R.sample)
+        R.sample = nil
+    end
+end
+local function sampleRows(row)
+    row("Amostra 3D experimental / fixar posicao", function(me, p)
+        if R.sample then
+            toast("Confirme ou cancele a amostra")
+            return
+        end
+        local b = construct(me, p, true)
+        if b then
+            b.open = true
+            R.sample = b
+            stream(b, p)
+        else
+            toast("Requer local livre e material")
+        end
+    end)
+    if not R.sample then
+        return
+    end
+    row("Confirmar amostra " .. R.sample.kind, function(me, p)
+        local b = R.sample
+        local e = R.props[b]
+        if
+            not e
+            or not e.h
+            or not same(e.h, b)
+            or vehicle_of(me)
+            or near(b, p) > 6
+            or not O.buildZone(b)
+            or #D.builds >= 20
+        then
+            toast("Aguarde a previa e aproxime-se a 6 m")
+            return
+        end
+        for _, other in D.builds do
+            if near(b, other) < 1.6 then
+                toast("Local ocupado")
+                return
+            end
+        end
+        local need = math.max(0, b.cost - D.materials)
+        if need > 0 and not take("rottami", need) then
+            toast("Falta sucata")
+            return
+        end
+        D.materials = math.max(0, D.materials - b.cost)
+        b.open = false
+        call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", e.h, true, true, false)
+        table.insert(D.builds, b)
+        R.sample = nil
+        toast("Construido: " .. b.kind)
+    end)
+    row("Cancelar amostra", cancelSample)
 end

@@ -27,6 +27,7 @@ function O.owns(ped)
     return false
 end
 function O.cleanup()
+    cancelSample()
     if O.clearScene then
         O.clearScene()
     end
@@ -153,7 +154,7 @@ local function community(me, p, dt)
             target = nil
         elseif m.away then
             local a = D.campaign.signal
-            target = if m.distress and a and a.resident == m.id then a.q else nil
+            target = if m.distress and a and a.resident == m.id then a.q else m.destination
             threat = nil
             follows = false
         end
@@ -176,15 +177,12 @@ local function community(me, p, dt)
             continue
         end
         if not a then
-            a = X.npc_new(
-                {
-                    x = target.x + 4 * math.cos(i),
-                    y = target.y + 4 * math.sin(i),
-                    z = target.z,
-                    name = "Base",
-                },
-                m.name
-            )
+            a = X.npc_new({
+                x = target.x + 4 * math.cos(i),
+                y = target.y + 4 * math.sin(i),
+                z = target.z,
+                name = "Base",
+            }, m.name)
             a.model = m.model
             R.actors[m] = a
         end

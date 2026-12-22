@@ -148,6 +148,11 @@ local function rows()
         end
         if m then
             row("Rotina: " .. routine(m))
+            if m.destination then
+                row("Marcar expedicao", function()
+                    mark(m.destination, m.name)
+                end)
+            end
         end
         row("Cao: rastrear ponto de saque", function(_, p)
             local h = S.dog and S.dog.ped
@@ -212,6 +217,7 @@ local function rows()
             end
         end)
         stationRows(row)
+        sampleRows(row)
     elseif R.tab == 5 then
         row("Faccao    " .. t.name, function()
             R.diplomat = nextOf(R.diplomat, groups)
@@ -436,6 +442,13 @@ function O.captions(page)
     page:set_label("ob_panel", "Central | " .. modes[D.campaign.mode] .. " | Alt+K")
 end
 function O.campaign(me, p, dt)
+    if R.sample then
+        if near(p, R.sample) > 15 or not R.visible or R.tab ~= 4 then
+            cancelSample()
+        else
+            stream(R.sample, p)
+        end
+    end
     daily(me, p, dt)
     director(p)
     medicine(me, p, dt)
@@ -509,7 +522,7 @@ local function input(me)
             R.manualSave = nil
         end
     end
-    if R.preview and R.tab == 4 and S.clock > (R.previewAt or 0) then
+    if not R.sample and R.preview and R.tab == 4 and S.clock > (R.previewAt or 0) then
         R.previewAt = S.clock + 0.1
         local p = point(me)
         if p and O.buildZone(p) and not vehicle_of(me) and #D.builds < 20 then

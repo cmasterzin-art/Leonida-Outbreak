@@ -108,6 +108,19 @@ local function persist()
         end
     end
 end
+function O.saveBase(key, value)
+    if R.saveError then
+        return false
+    end
+    local ok, result = pcall(vise.storage.set, key, value)
+    if not ok or not result then
+        R.saveError = true
+        log("Falha no armazenamento da base: " .. key)
+        toast("Falha parcial ao salvar: " .. key)
+        return false
+    end
+    return true
+end
 function O.save()
     if S.held then
         return false

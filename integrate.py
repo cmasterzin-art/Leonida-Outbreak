@@ -54,6 +54,8 @@ def integrate(s,after,replace):
     line(6308,'        if not X.out.surface() then call("PLAYER::CLEAR_PLAYER_WANTED_LEVEL","h->",me) end')
     line(6309,'')  # Never clear the criminal record periodically.
     line(2878,'        if not X.out.surface() then law_off(me,false) end')
+    for n in (1449,1455,1456,1461,1466,1467,1468,1469):
+        replace(n, 'vise.storage.set(', 'X.out.saveBase(')
     after(1575,'    local special=X.out.variant()\n    if special then return special end')
     after(1603,'    local rate,blend=X.out.speed(kind)\n    if rate then return rate,blend end')
     after(1655,'    X.out.infected(ped,z)')
