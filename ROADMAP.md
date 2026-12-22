@@ -1,4 +1,22 @@
-# Escopo da versão 1.0.0
+# Leonida Outbreak • plano de produção
+
+Acompanhe o [estado e os impedimentos](PROGRESS.md), a [auditoria da base](docs/AUDITORIA.md) e o [roteiro manual](TESTES.md). Os números abaixo organizam o trabalho no branch. Não representam releases publicadas.
+
+| Marco | Entrega planejada | Critério de saída |
+|---|---|---|
+| 1.1 Alpha 1 | Auditoria, persistência, perfis, diagnóstico, registro por veículo | Migrar e reabrir 1.0 com inventários reais, desligar sem duplicações e comparar os perfis |
+| 1.1 Alpha 2 | Mobilidade, reação coletiva e evolução de grupos | Testar dano por osso, perseguição, alimentação, animações e reanimação |
+| 1.1 Alpha 3 | Descobertas ambientais | Verificar terreno, colisão e limpeza por setor |
+| 1.1 Betas e RC | Rádio, resgates, controle, HUD | Completar rotas no jogo e validar conflito com missões e atalhos |
+| 1.2 We Are Not Alone | Rotinas, facções, patrulhas e diplomacia | Acompanhar expedição e validar aliança, hostilidade e morte |
+| 1.3 Home Sweet Home | Encaixe, amostra física, postos e serviços | Validar posicionamento, cerco e persistência em três postos |
+| 1.4 On The Road | Oficina, garagem e sobrevivência móvel | Recuperar veículos sem duplicação e testar embarcações |
+| 1.5 The Last Hope | Investigação do cais | Percorrer as decisões e testar os quatro epílogos |
+| 2.0 A New World | Atlas, economia, migração, legado e modos | Fechar pendências de conteúdo e validar desempenho em sessões prolongadas |
+
+## Referência histórica
+
+## Escopo da versão 1.0.0
 
 A numeração abaixo organiza o trabalho da alpha até esta compilação. Os marcos intermediários foram integrados juntos. Os testes executados foram offline.
 

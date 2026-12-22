@@ -282,3 +282,66 @@ vise.storage.set = set
 save_state()
 assert(not R.saveError)
 print("OK | preview, discoveries, ambush, leg damage, base save error and retry")
+
+-- Exercise mode rules and the controller path, not just their menu entries.
+O.reset()
+D, R, rows = O.inspect()
+v = D.campaign
+v.mode = 9
+D.time = 0
+advance()
+assert(O.roads() == 0.8 and O.limit() <= 2)
+D.time = 4 * 1200
+advance()
+assert(O.roads() == 0)
+v.mode = 12
+local before = #D.members
+O.action("hire")
+assert(#D.members == before)
+v.mode = 13
+S.night, S.in_safe, S.horde, S.siege = true, false, nil, nil
+D.time = 6 * 1200
+O.campaign("player", p, 1)
+assert(v.bloodDay == 7 and S.horde)
+S.horde = nil
+O.campaign("player", p, 1)
+assert(not S.horde)
+v.mode = 14
+advance()
+assert(v.scarcity == 0.15 and v.factor == 2)
+O.succession("player")
+assert(v.ended and S.want_on == false)
+O.reset()
+D, R, rows = O.inspect()
+v = D.campaign
+v.mode = 15
+for i = 1, 100 do
+    if v.bitten then
+        break
+    end
+    O.wound()
+end
+assert(v.bitten == D.time + 90)
+O.cure("kit")
+assert(v.bitten)
+O.succession("player")
+assert(not v.bitten and v.deaths == 1)
+local button, down = vise.input.pad_just_pressed, vise.input.pad_is_down
+local testKey = "DPAD_UP"
+vise.input.pad_just_pressed = function(k)
+    return k == testKey
+end
+vise.input.pad_is_down = function(k)
+    return k == "LB"
+end
+S.was_dead, S.talk = false, nil
+O.input("player")
+assert(R.visible)
+testKey = "DPAD_LEFT"
+O.input("player")
+assert(R.tab == 14)
+testKey = "B"
+O.input("player")
+assert(not R.visible)
+vise.input.pad_just_pressed, vise.input.pad_is_down = button, down
+print("OK | outbreak progression, isolation, blood moon, permanent death, bite and controller")

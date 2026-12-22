@@ -1,10 +1,12 @@
-# Leonida Outbreak • 1.0.0
+# Leonida Outbreak • 2.0.0-dev.1
 
-**Pré-lançamento para validação no jogo** · Windows x64 · GTA VI 1.0.2.1 · Vodka · VISE 0.9.1
+**Desenvolvimento • validação no jogo pendente** · Windows x64 · GTA VI 1.0.2.1 · Vodka · VISE 0.9.1
 
 Campanha de sobrevivência offline construída sobre [Leonida Zombie 1.1.0 de RavnVarg](https://github.com/MrInvidioso/Leonida-Zombie/tree/8332120a95ce2c3db37c70cb5584acac9b412f71). A proposta de comunidades e defesa foi inspirada pelo [Simple Zombies de sollaholla](https://www.gta5-mods.com/scripts/simple-zombies).
 
 A versão inclui sistemas experimentais e eventos simulados. [Consulte o escopo de cada etapa](ROADMAP.md) e o [roteiro de testes](TESTES.md). Use um save separado, fora de missões. A desativação não consegue devolver todos os pedestres removidos nem desfazer alterações já gravadas pelo jogo. Não use online.
+
+**Antes de atualizar** leia o [guia de migração e operação](docs/GUIA.md) e o [estado da implementação](PROGRESS.md). Faça backup do JSON da 1.0. O script antigo pode substituir o formato novo ao salvar.
 
 ## Primeira sessão
 
@@ -20,7 +22,9 @@ A versão inclui sistemas experimentais e eventos simulados. [Consulte o escopo 
 | --- | --- |
 | F4 | Menu VISE, configuração de início, abrigo, cachorro e ordens coletivas |
 | Alt + Z | Ativar ou desligar. Se conflitar com outro overlay, use F4 |
-| Alt + K | Central de campanha com 11 páginas |
+| Alt + R / V / M | Rádio, veículos e mapa |
+| LB + direcional para cima | Central no controle, navegação pelo direcional e A/B |
+| Alt + K | Central de campanha com 14 páginas |
 | Alt + I / Alt + J | Mochila / visibilidade do HUD |
 | E | Interagir ou saquear |
 | Q / E | Trocar de painel na mochila e acessar a bancada |
@@ -39,6 +43,14 @@ A versão inclui sistemas experimentais e eventos simulados. [Consulte o escopo 
 | Last Stand | Defenda o abrigo em ondas crescentes. Registre um abrigo e fique na área segura |
 | Extraction | Passe por três pontos de rádio. Chegar ao último encerra a campanha |
 | Sandbox | Ajuste recursos, população, necessidades, velocidade do calendário e cercos automáticos |
+| Patient Zero | Trânsito nos três primeiros dias e crescimento do limite de infectados até o oitavo dia |
+| Nomad | Construção nos postos avançados e consumo menor perto do abrigo móvel |
+| Blackout | Apagão mantido durante o modo |
+| Alone | Suspende recrutamento, presença de moradores e patrulhas amigáveis. O histórico da comunidade permanece |
+| Blood Moon | Horda ou cerco na noite de cada sétimo dia |
+| No Hope | Escassez extrema e morte permanente. Depois de iniciado exige reset para sair |
+| One Bite | Mordida inicia prazo fatal de 90 segundos. Curativos não cancelam a contagem |
+| The Long Road | Atravesse os sete setores na ordem indicada para receber recursos |
 
 Um dia de campanha dura 20 minutos de simulação no ritmo padrão. Trocar de modo mantém dias, comunidade e recursos, mas pode cancelar o evento ou rota em curso. **Recomeçar** no F4 requer duas confirmações e apaga o progresso do mod. Faça uma cópia primeiro.
 
@@ -46,7 +58,7 @@ Um dia de campanha dura 20 minutos de simulação no ritmo padrão. Trocar de mo
 
 O VISE salva em `scripts/.data/leonida_outbreak.json`. O arquivo é compartilhado pelas partidas que usam essa instalação. A migração lê a chave da alpha e inicializa os novos campos. O mod salva periodicamente, após ações e ao desligar. A gravação é adiada enquanto um item está sendo movido. O diagnóstico registra ticks no arquivo `vise.log` do Vodka.
 
-O instalador copia a versão anterior, o INI e o JSON existente para `outbreak-backup/before-1.0.0-<hash>` quando substitui um script diferente. Para reverter, feche o jogo, preserve o JSON atual em outro local e restaure o script e o INI desse backup. Restaure também o JSON anterior se houver. O atlas e os sons continuam os mesmos da alpha. Para desativar permanentemente, mova o script e a pasta de recursos do Outbreak para fora de scripts. O VISE permanece instalado.
+O instalador copia a versão anterior, o INI e o JSON existente para `outbreak-backup/before-2.0.0-dev.1-<hash>` quando substitui um script diferente. Para reverter, feche o jogo, preserve o JSON atual em outro local e restaure o script e o INI desse backup. Restaure também o JSON anterior se houver. O atlas e os sons continuam os mesmos da alpha. Para desativar permanentemente, mova o script e a pasta de recursos do Outbreak para fora de scripts. O VISE permanece instalado.
 
 ## Montagem reproduzível
 
@@ -67,8 +79,11 @@ Após montar, rode com a CLI [Luau](https://github.com/luau-lang/luau/releases) 
 ```powershell
 luau-compile --null build/scripts/leonida_outbreak.luau
 python test.py luau
+python -m unittest discover tests
 python ../VISE/scripts/validate-luau-scripts.py --strict --check --max-source-bytes 524288 build/scripts
 python ../VISE/scripts/vise-manage.py doctor --target "$HOME\Downloads\vodka-win64"
 ```
 
 Os testes exercitam o script combinado com entidades simuladas e armazenamento em memória. O diagnóstico pode sinalizar vise.ini modificado porque o montador aumenta dois limites. O arquivo original fica em `outbreak-backup/vise.ini`.
+
+Após os testes, gere o pacote privado com `python tools/pacote.py`. Mantenha o ZIP e os arquivos gerados fora do GitHub. O guia incluído explica os comandos de backup e a instalação local.

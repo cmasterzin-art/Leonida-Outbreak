@@ -27,3 +27,37 @@ class TestOffline(unittest.TestCase):
             transfer(target,1,True)
             self.assertEqual(active.read_bytes(),raw)
             self.assertEqual(next(active.parent.glob("*.bak")).read_bytes(),b"damaged")
+
+
+class TestPackage(unittest.TestCase):
+    def test_private_bundle(self):
+        import subprocess
+        import sys
+        import zipfile
+        from tools.pacote import package
+        from build import OUT
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "local.zip"
+            package(archive)
+            contents = root / "package"
+            with zipfile.ZipFile(archive) as z:
+                self.assertIsNone(z.testzip())
+                z.extractall(contents)
+            target = root / "vodka"
+            for name in ["vise.ini", "plugins/vise-luau.asi", "plugins/vise-menu.asi",
+                         "scripts/lib/ui_kit.luau", "scripts/lib/debug_draw.luau"]:
+                path = target / name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.touch()
+            cmd = [sys.executable, str(contents / "instalar.py"), str(target)]
+            subprocess.run(cmd, cwd=root, check=True)
+            for path in (contents / "scripts").rglob("*"):
+                if path.is_file():
+                    self.assertEqual(path.read_bytes(), (target / path.relative_to(contents)).read_bytes())
+            script = NAME + ".luau"
+            (contents / "scripts" / script).write_bytes(b"bad")
+            result = subprocess.run(cmd, cwd=root, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"SHA-256", result.stderr)
+            self.assertEqual((OUT / script).read_bytes(), (target / "scripts" / script).read_bytes())
