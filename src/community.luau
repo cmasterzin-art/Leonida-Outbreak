@@ -14,7 +14,7 @@ local function removeActor(a)
     X.npc_remove(a)
 end
 function O.owns(ped)
-    for _, set in { R.actors, R.enemies, R.visitors } do
+    for _, set in { R.actors, R.enemies, R.visitors, R.troops } do
         for _, a in set do
             if a.ped == ped then
                 return true
@@ -28,11 +28,12 @@ function O.owns(ped)
 end
 function O.cleanup()
     if O.stopCinema then O.stopCinema() end
+    O.clearFront()
     cancelSample()
     if O.clearScene then
         O.clearScene()
     end
-    for _, set in { R.actors, R.enemies, R.visitors } do
+    for _, set in { R.actors, R.enemies, R.visitors, R.troops } do
         for _, a in set do
             removeActor(a)
         end

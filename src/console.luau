@@ -239,6 +239,7 @@ local function rows()
             end)
         end
         societyRows(row, t)
+        O.frontRows(row,t)
     elseif R.tab == 6 then
         if c then
             row(string.format("Motor %d   Bateria %d   Pneus %d", c.engine, c.battery, c.tires))
@@ -454,6 +455,7 @@ function O.campaign(me, p, dt)
     medicine(me, p, dt)
     social(me, p, dt)
     patrols(me, p)
+    O.frontTick(me,p)
     O.postPower(p,dt)
     utilities()
     scenario(me, p, dt)

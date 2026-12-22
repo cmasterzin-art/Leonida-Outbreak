@@ -346,7 +346,9 @@ local function daily(me, p, dt)
         local b = a % #groups + 1
         local t, u = v.towns[a], v.towns[b]
         if D.day >= 16 then
-            if t.rep < -10 or u.rep < -10 then
+            if v.patrols and v.mode~=12 and (t.rep< -10 or u.rep< -10) then
+                O.frontStart(a,u.owner)
+            elseif t.rep < -10 or u.rep < -10 then
                 local winner, loser = t, u
                 if u.pop + u.stock > t.pop + t.stock then
                     winner, loser = u, t

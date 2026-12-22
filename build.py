@@ -39,7 +39,7 @@ def compose(source):
     replace(194,'6, 12','6, 10, 12')
     replace(5819,'6 / 12','6 / 10 / 12')
     replace(1064,'40, cap','C.MAX_ZOMBIES, cap')
-    after(1448,'    if S.held then return end\n    if X.out and not X.out.save() then return end')
+    after(1448,'    if S.held then return end\n    local base={}\n    local function put(k,value) base[k]=value end')
     after(1584,'    if r>0.94 then return "dormant" elseif r>0.87 then return "crawler" end')
     after(1603,'    if kind=="crawler" then return 0.29, 1.0 end')
     replace(1682,'call("TASK::TASK_WANDER_STANDARD"', 'if kind=="dormant" then return end\n        call("TASK::TASK_WANDER_STANDARD"')
@@ -58,7 +58,7 @@ def compose(source):
     after(3371,'        X.out.treat(id)')
     replace(4369,'return S.resting','return X.out.bench() or S.resting')
     after(5777,catalog(ROOT/'content')+'\n'+'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
-                          ['survival','world','infrastructure','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','cinema','console','menu']))
+                          ['survival','world','infrastructure','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','cinema','fronts','console','menu']))
     for n in [5792,5793,5797,5798]:
         s[n-1]=''
     after(5801,'    X.out.labels(page)')

@@ -44,6 +44,7 @@ def integrate(s,after,replace):
     replace(5755,"k * dt","k * dt * X.out.needs()")
     replace(5756,"k * dt","k * dt * X.out.needs()")
     after(1931,'        if X.out.beforeScan(ped) then continue end')
+    replace(5020,'if not n.known[p] then','if not n.known[p] and not FRIENDS[p] then')
     after(2006,'        if X.out.protectedCar(veh) then continue end')
     after(2000,'    if X.out.surface() then return end')
     for i in range(2295,2298): replace(i,'0.0','X.out.roads()')
@@ -54,8 +55,23 @@ def integrate(s,after,replace):
     line(6308,'        if not X.out.surface() then call("PLAYER::CLEAR_PLAYER_WANTED_LEVEL","h->",me) end')
     line(6309,'')  # Never clear the criminal record periodically.
     line(2878,'        if not X.out.surface() then law_off(me,false) end')
+    after(1362, """    local header=vise.storage.get("outbreak1")
+    local function read(k)
+        if type(header)=="table" and header.schema==3 then
+            local bank=header.campaign and header.campaign.bank
+            assert(bank==1 or bank==2,"Banco invalido")
+            local value=vise.storage.get("lo_"..bank.."_state_"..k)
+            assert(value~=nil,"Estado ausente: "..k)
+            return value
+        end
+        return vise.storage.get(k)
+    end""")
+    for n in (1363,1372,1376,1403,1408,1428,1432,1436):
+        replace(n,'vise.storage.get(', 'read(')
+    after(1473,'    put("mycar",if S.my_car_model then {model=S.my_car_model} else false)\n    return X.out.commit(base)')
+    line(5501,'')
     for n in (1449,1455,1456,1461,1466,1467,1468,1469):
-        replace(n, 'vise.storage.set(', 'X.out.saveBase(')
+        replace(n, 'vise.storage.set(', 'put(')
     after(1575,'    local special=X.out.variant()\n    if special then return special end')
     after(1603,'    local rate,blend=X.out.speed(kind)\n    if rate then return rate,blend end')
     after(1655,'    X.out.infected(ped,z)')

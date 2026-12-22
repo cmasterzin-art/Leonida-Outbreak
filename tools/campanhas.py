@@ -11,9 +11,16 @@ def inspect(path):
     raw = path.read_bytes()
     d = json.loads(raw)
     state = d["outbreak1"]
-    if state["schema"] not in (1, 2):
+    if state["schema"] not in (1, 2, 3):
         raise ValueError("Versão incompatível")
     v = state.get("campaign", {})
+    if state["schema"]==3:
+        prefix = f"lo_{v['bank']}_"
+        if v['bank'] not in (1, 2) or len(d.get(prefix+"regions", [])) != 7:
+            raise ValueError("Banco regional inválido")
+        for name in ("survival","cane","bag","mycar","stash","locker","safehouse","mycar_fuel","config"):
+            if prefix+"state_"+name not in d:
+                raise ValueError("Estado ausente: " + name)
     for key, count in v.get("pages", {}).items():
         for i in range(1, count + 1):
             if not isinstance(d[f"lo_{v['bank']}_{key}_{i}"], dict):

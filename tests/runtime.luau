@@ -46,8 +46,8 @@ local function run()
     end
     assert(not X.out.save() and R.saveError and db.outbreak1.campaign.bank == bank)
     vise.storage.set = write
-    assert(X.out.save() and db.outbreak1.schema == 2)
-    print("OK | twin vehicles, failure at commit, schema 2")
+    assert(X.out.save() and db.outbreak1.schema == 3)
+    print("OK | twin vehicles, failure at commit, schema 3")
     D.campaign.mode = 7
     for checkpoint = 1, 3 do
         D.campaign.exit = { x = 1, y = 2, z = 3 }

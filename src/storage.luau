@@ -29,6 +29,10 @@ local function restorePages()
         return
     end
     assert(v.bank == 1 or v.bank == 2, "Banco invalido")
+    if v.regionPage then
+        v.towns=vise.storage.get("lo_"..v.bank.."_regions")
+        assert(type(v.towns)=="table" and #v.towns==7,"Pagina regional ausente")
+    end
     for _, name in { "garage", "depots", "fallen" } do
         local n = v.pages[name]
         assert(type(n) == "number" and n >= 0 and n <= 512 and n % 1 == 0, "Indice invalido")
@@ -58,14 +62,22 @@ local function restorePages()
     end
 end
 restorePages()
-local function persist()
+local function persist(base)
     O.stash()
     local snapshot = table.clone(D)
     local v = table.clone(D.campaign)
     snapshot.campaign = v
     v.pages, v.entries = {}, {}
     v.bank = if D.campaign.bank == 1 then 2 else 1
+    local prefix = "lo_" .. v.bank .. "_"
     local writes = 0
+    for key,value in base do
+        assert(vise.storage.set(prefix.."state_"..key,value),"Falha ao gravar "..key)
+        writes+=1
+    end
+    assert(vise.storage.set(prefix.."regions",v.towns),"Falha ao gravar regioes")
+    writes+=1
+    v.towns,v.regionPage=nil,true
     for name, limit in { garage = 24, depots = 180, fallen = 6 } do
         local page, n = {}, 0
         v.pages[name], v.entries[name] = 0, 0
@@ -108,24 +120,14 @@ local function persist()
         end
     end
 end
-function O.saveBase(key, value)
-    if R.saveError then
-        return false
-    end
-    local ok, result = pcall(vise.storage.set, key, value)
-    if not ok or not result then
-        R.saveError = true
-        log("Falha no armazenamento da base: " .. key)
-        toast("Falha parcial ao salvar: " .. key)
-        return false
-    end
-    return true
-end
 function O.save()
+    return save_state()
+end
+function O.commit(base)
     if S.held then
         return false
     end
-    local ok, err = pcall(persist)
+    local ok, err = pcall(persist,base)
     R.saveError = not ok
     if not ok then
         log(tostring(err))

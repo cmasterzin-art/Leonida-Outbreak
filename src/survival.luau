@@ -5,7 +5,7 @@ do
         X.out = O
         local function fresh()
             return {
-                schema = 2,
+                schema = 3,
                 infection = 0,
                 bleed = 0,
                 day = 0,
@@ -29,20 +29,21 @@ do
         if D == nil then
             D = fresh()
         else
-            assert(type(D) == "table" and (D.schema == 1 or D.schema == 2), "Save incompativel. Preserve o JSON")
+            assert(type(D) == "table" and (D.schema == 1 or D.schema == 2 or D.schema == 3), "Save incompativel. Preserve o JSON")
             for k, value in fresh() do
                 if k ~= "schema" then
                     assert(type(D[k]) == type(value), "Campo invalido: " .. k)
                 end
             end
-            if D.schema == 2 then
+            if D.schema >= 2 then
                 assert(type(D.campaign) == "table" and type(D.campaign.pages) == "table", "Falta indice da campanha")
             end
-            D.schema = 2
+            D.schema = 3
         end
         local R: any = {
             actors = {},
             visitors = {},
+            troops = {},
             props = {},
             enemies = {},
             elapsed = 0,

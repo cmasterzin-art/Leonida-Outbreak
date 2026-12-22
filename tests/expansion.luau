@@ -271,7 +271,7 @@ assert(z.kind == "crawler")
 vise.native.call = native
 local set = vise.storage.set
 vise.storage.set = function(k, t)
-    if k == "bag" then
+    if k:match("_state_bag$") then
         return false
     end
     return set(k, t)
