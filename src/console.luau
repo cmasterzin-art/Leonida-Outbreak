@@ -49,7 +49,10 @@ local function rows()
             R.proposed = nextOf(R.proposed or v.mode, modes)
         end)
         row("Aplicar modo sem apagar progresso", function(me)
-            if v.signal then toast("Encerre o sinal de radio") return end
+            if v.signal then
+                toast("Encerre o sinal de radio")
+                return
+            end
             if v.hardcore or v.bitten then
                 toast("Hardcore exige reinicio")
                 return
@@ -73,7 +76,15 @@ local function rows()
         row("Temperatura    " .. (R.temp or 28) .. " C    /    " .. climates[v.season])
         row("Lider    " .. (if v.chief == "" then "Sem eleicao" else v.chief))
         row("Ondas    " .. v.wave .. "    /    Sinais    " .. v.evac .. "/3")
-        row("Resumo: " .. D.rations .. " provisoes / moral " .. math.floor(D.morale) .. " / " .. #D.members .. " pessoas")
+        row(
+            "Resumo: "
+                .. D.rations
+                .. " provisoes / moral "
+                .. math.floor(D.morale)
+                .. " / "
+                .. #D.members
+                .. " pessoas"
+        )
         row("Salvar agora", function()
             R.manualSave = true
         end)
@@ -135,20 +146,29 @@ local function rows()
                 resident(m, 4)
             end)
         end
-        if m then row("Rotina: " .. routine(m)) end
-        row("Cao: rastrear ponto de saque",function(_,p)
+        if m then
+            row("Rotina: " .. routine(m))
+        end
+        row("Cao: rastrear ponto de saque", function(_, p)
             local h = S.dog and S.dog.ped
             local q = h and valid(h) and point(h)
-            if not q or near(q,p)>10 then toast("Chame o cao") return end
-            local best,dist = nil,300
-            for i,loc in PLACES do
-                local d = near(loc,p)
-                if d<dist and O.remaining(i) then best,dist=loc,d end
+            if not q or near(q, p) > 10 then
+                toast("Chame o cao")
+                return
+            end
+            local best, dist = nil, 300
+            for i, loc in PLACES do
+                local d = near(loc, p)
+                if d < dist and O.remaining(i) then
+                    best, dist = loc, d
+                end
             end
             if best then
-                mark(best,"Rastro: " .. best.name)
+                mark(best, "Rastro: " .. best.name)
                 O.noise(45)
-            else toast("Sem rastro a 300 m") end
+            else
+                toast("Sem rastro a 300 m")
+            end
         end)
         row("Recrutar    " .. roles[R.job], action("hire"))
         row("Trocar oficio da proxima vaga", action("role"))
@@ -212,7 +232,7 @@ local function rows()
                 diplomacy(i, p)
             end)
         end
-        societyRows(row,t)
+        societyRows(row, t)
     elseif R.tab == 6 then
         if c then
             row(string.format("Motor %d   Bateria %d   Pneus %d", c.engine, c.battery, c.tires))
@@ -268,7 +288,9 @@ local function rows()
                 mark(v.event.q, incidents[v.event.kind])
             end
         end)
-        row("Exibir hordas: " .. yes(not R.hideBands), function() R.hideBands = not R.hideBands end)
+        row("Exibir hordas: " .. yes(not R.hideBands), function()
+            R.hideBands = not R.hideBands
+        end)
     elseif R.tab == 8 then
         for i = #v.book, 1, -1 do
             row(v.book[i])
@@ -302,7 +324,9 @@ local function rows()
             end
         end)
     elseif R.tab == 10 then
-        row("Falsa morte por proximidade: " .. yes(v.ambush),function() v.ambush=not v.ambush end)
+        row("Falsa morte por proximidade: " .. yes(v.ambush), function()
+            v.ambush = not v.ambush
+        end)
         row("Apenas comuns    " .. yes(v.classic), function()
             v.classic = not v.classic
         end)
@@ -337,24 +361,28 @@ local function rows()
         end)
         row("Ticks/s    " .. (R.rate or "-") .. "    /    Pico ms    " .. (R.worst or "-"))
         row("Infectados    " .. S.alive_n .. "/" .. O.limit() .. "    Residentes    " .. #D.members)
-        local profiles = {"Economico", "Equilibrado", "Alto", "Extremo"}
+        local profiles = { "Economico", "Equilibrado", "Alto", "Extremo" }
         row("Perfil    " .. profiles[v.profile] .. " / teto " .. O.limit(), function()
-            v.profile = nextOf(v.profile,profiles)
+            v.profile = nextOf(v.profile, profiles)
         end)
-        if R.tickUs then row("Host VISE / ultimo tick " .. R.tickUs .. " us / chaves " .. R.keyCount) end
+        if R.tickUs then
+            row("Host VISE / ultimo tick " .. R.tickUs .. " us / chaves " .. R.keyCount)
+        end
         row("Paginas gravadas " .. (R.writes or 0) .. " / falha " .. yes(R.saveError))
         if R.dev then
             row("Restaurar necessidades", function()
-                S.hunger, S.thirst, S.fatigue = 100,100,0
+                S.hunger, S.thirst, S.fatigue = 100, 100, 0
             end)
             row("Adiantar expedicoes", function()
                 for _, person in D.members do
-                    if person.away then person.away = D.time end
+                    if person.away then
+                        person.away = D.time
+                    end
                 end
             end)
             row("Reputacao local +10", function()
                 local town = v.towns[R.zone]
-                town.rep = math.min(100,town.rep+10)
+                town.rep = math.min(100, town.rep + 10)
             end)
             row("Limpar atores e objetos do Outbreak", O.cleanup)
             row("Avancar um dia", function()
@@ -393,13 +421,13 @@ function O.stop()
     R.exploring = nil
     clearScene()
     unmark()
-    R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil,nil,nil,nil,nil
+    R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil, nil, nil, nil, nil
     R.visible, R.preview, R.dev = false, false, false
     R.lastLaw, R.civil, R.forced = nil, nil, nil
     R.nextCar, R.lastPos, R.car, R.scent = nil, nil, nil, nil
 end
 function O.restart()
-    R.links, R.registryFull, R.carIndex, R.bandTime = nil,nil,nil,nil
+    R.links, R.registryFull, R.carIndex, R.bandTime = nil, nil, nil, nil
     initCampaign()
     advance()
 end
@@ -412,19 +440,26 @@ function O.campaign(me, p, dt)
     director(p)
     medicine(me, p, dt)
     social(me, p, dt)
-    patrols(me,p)
+    patrols(me, p)
     utilities()
     scenario(me, p, dt)
-    signalTick(p,dt)
+    signalTick(p, dt)
     exploration(p)
-    deliveryTick(me,p)
+    deliveryTick(me, p)
     observeCars(me)
     remnants(p)
 end
 local function input(me)
-    local pad = {UP="DPAD_UP",DOWN="DPAD_DOWN",LEFT="DPAD_LEFT",RIGHT="DPAD_RIGHT",RETURN="A",BACKSPACE="B"}
+    local pad = {
+        UP = "DPAD_UP",
+        DOWN = "DPAD_DOWN",
+        LEFT = "DPAD_LEFT",
+        RIGHT = "DPAD_RIGHT",
+        RETURN = "A",
+        BACKSPACE = "B",
+    }
     local function key(name)
-        return if pad[name] then btn(pad[name],name) else vise.input.just_pressed(name)
+        return if pad[name] then btn(pad[name], name) else vise.input.just_pressed(name)
     end
     if S.talk or S.was_dead then
         R.visible = false
@@ -437,7 +472,7 @@ local function input(me)
     end
     if vise.input.is_down("ALT") and (key("R") or key("V") or key("M")) then
         R.tab = if key("R") then 12 elseif key("V") then 6 else 7
-        R.cursor, R.visible, S.show_hud = 1,true,true
+        R.cursor, R.visible, S.show_hud = 1, true, true
     elseif vise.input.is_down("ALT") and key("K") then
         R.visible = not R.visible
         S.show_hud = true
@@ -468,7 +503,9 @@ local function input(me)
         if p then
             list[R.cursor].run(me, p)
             save_state()
-            if R.manualSave and not R.saveError and not S.held then toast("Progresso enviado ao VISE") end
+            if R.manualSave and not R.saveError and not S.held then
+                toast("Progresso enviado ao VISE")
+            end
             R.manualSave = nil
         end
     end
@@ -533,10 +570,23 @@ function O.panel(draw, text)
     local a = D.campaign.signal
     if a and not R.visible and R.lastPos then
         local q = if a.step == 3 then a.start else a.q
-        local label = if a.step == 2 then "ALT+R" elseif a.step == 3 then "Voltar" else calls[a.kind][1]
-        draw.round_rect(draw.width()-480,112,450,44,8,{8,19,22,0.85})
-        text(string.format("%s / %d m / %d s", label,near(q,R.lastPos),math.max(0,a.deadline-D.time)),
-            draw.width()-465,123,16,{238,218,170,1})
+        local label = if a.step == 2
+            then "ALT+R"
+            elseif a.step == 3 then "Voltar"
+            else calls[a.kind][1]
+        draw.round_rect(draw.width() - 480, 112, 450, 44, 8, { 8, 19, 22, 0.85 })
+        text(
+            string.format(
+                "%s / %d m / %d s",
+                label,
+                near(q, R.lastPos),
+                math.max(0, a.deadline - D.time)
+            ),
+            draw.width() - 465,
+            123,
+            16,
+            { 238, 218, 170, 1 }
+        )
     end
     if not R.visible then
         if ev and R.lastPos then

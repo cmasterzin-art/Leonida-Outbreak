@@ -81,10 +81,15 @@ local vise = {
     storage = {
         keys = function()
             local keys = {}
-            for key in db do table.insert(keys,key) end
+            for key in db do
+                table.insert(keys, key)
+            end
             return keys
         end,
-        remove = function(key) db[key]=nil return true end,
+        remove = function(key)
+            db[key] = nil
+            return true
+        end,
         get = function(k)
             return copy(db[k])
         end,

@@ -27,7 +27,9 @@ function O.owns(ped)
     return false
 end
 function O.cleanup()
-    if O.clearScene then O.clearScene() end
+    if O.clearScene then
+        O.clearScene()
+    end
     for _, set in { R.actors, R.enemies, R.visitors } do
         for _, a in set do
             removeActor(a)
@@ -50,7 +52,10 @@ function O.reset()
     D.campaign.bank = bank
 end
 local function recruit(p)
-    if D.campaign.mode==12 then toast("Alone: recrutamento indisponivel") return end
+    if D.campaign.mode == 12 then
+        toast("Alone: recrutamento indisponivel")
+        return
+    end
     if not home(p) then
         toast("Registre um abrigo e volte a ele")
         return
@@ -144,7 +149,8 @@ local function community(me, p, dt)
             else false
         local target = if follows then p else S.safe
         local threat = if follows then escortTarget else guardTarget
-        if D.campaign.mode==12 then target = nil
+        if D.campaign.mode == 12 then
+            target = nil
         elseif m.away then
             local a = D.campaign.signal
             target = if m.distress and a and a.resident == m.id then a.q else nil
@@ -171,7 +177,12 @@ local function community(me, p, dt)
         end
         if not a then
             a = X.npc_new(
-                { x = target.x + 4 * math.cos(i), y = target.y + 4 * math.sin(i), z = target.z, name = "Base" },
+                {
+                    x = target.x + 4 * math.cos(i),
+                    y = target.y + 4 * math.sin(i),
+                    z = target.z,
+                    name = "Base",
+                },
                 m.name
             )
             a.model = m.model
@@ -243,7 +254,8 @@ local function raid(p)
     R.raidTime = 80
     D.raids += 1
     for i = 1, 2 do
-        local a = X.npc_new({ x = p.x + 25, y = p.y + i * 4, z = p.z, name = "Estrada" }, "Saqueador")
+        local a =
+            X.npc_new({ x = p.x + 25, y = p.y + i * 4, z = p.z, name = "Estrada" }, "Saqueador")
         table.insert(R.enemies, a)
     end
     toast("Saqueadores na area!")
@@ -252,7 +264,7 @@ local function factions(me, p, dt)
     D.patrol -= dt
     if D.patrol <= 0 and not S.siege and not S.horde and not S.in_safe and S.interior == 0 then
         D.patrol = 300 + rand() * 180
-        if D.campaign.mode~=12 and rand() < 0.5 + D.reputation / 200 then
+        if D.campaign.mode ~= 12 and rand() < 0.5 + D.reputation / 200 then
             D.rations += 2
             D.materials += 1
             toast("Caravana local enviou 2 provisoes e sucata")

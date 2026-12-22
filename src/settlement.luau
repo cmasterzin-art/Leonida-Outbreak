@@ -72,10 +72,12 @@ local function assign(m)
         record(m.name .. " / " .. orders[m.order])
     end
 end
-local function expedition(m,p)
+local function expedition(m, p)
     m.away = nil
     if rand() * 100 > m.skill + 38 then
-        if not m.distress and O.dispatch(12,p,m) then return end
+        if not m.distress and O.dispatch(12, p, m) then
+            return
+        end
         m.infection += 25
         m.hidden = m.trait == "Reservado"
         record(m.name .. " voltou ferido")
@@ -88,7 +90,11 @@ local function expedition(m,p)
         local t = D.campaign.towns[m.sector or R.zone]
         t.rep = math.min(100, t.rep + 5)
         record(m.name .. " explorou " .. t.name)
-    elseif D.campaign.mode~=12 and m.order == 11 and #D.members < 4 + math.min(2, count("barraca")) then
+    elseif
+        D.campaign.mode ~= 12
+        and m.order == 11
+        and #D.members < 4 + math.min(2, count("barraca"))
+    then
         local n = {
             name = names[rand_int(1, #names)],
             role = roles[rand_int(1, #roles)],
@@ -129,14 +135,15 @@ local function social(me, p, dt)
         local m = D.members[i]
         O.enroll(m)
         if m.away and not m.distress and D.time >= m.away then
-            expedition(m,p)
+            expedition(m, p)
         end
         if m.away or not turn then
             continue
         end
         shift(m)
         m.hunger = clamp(m.hunger + (if D.rations > 0 then 10 else -15), 0, 100)
-        m.morale = clamp((m.morale + D.morale) / 2 + (if m.trait == "Insone" then -4 else 1), 0, 100)
+        m.morale =
+            clamp((m.morale + D.morale) / 2 + (if m.trait == "Insone" then -4 else 1), 0, 100)
         if m.infection > 0 then
             m.infection += 10
         end
@@ -174,7 +181,9 @@ local function social(me, p, dt)
                 FRIENDS[h] = nil
                 blip_remove(a.blip)
                 zombify(h, me)
-                if S.zombies[h] then X.become_aware(h, S.zombies[h], me) end
+                if S.zombies[h] then
+                    X.become_aware(h, S.zombies[h], me)
+                end
                 record(m.name .. " virou infectado")
             else
                 removeActor(a)
@@ -251,7 +260,10 @@ local function diplomacy(cmd, p)
         toast("Visite o setor ou construa o comando")
         return
     end
-    if D.campaign.mode==12 then toast("Alone: diplomacia suspensa") return end
+    if D.campaign.mode == 12 then
+        toast("Alone: diplomacia suspensa")
+        return
+    end
     if cmd == 2 then
         if D.rations < 2 then
             toast("Faltam duas provisoes")

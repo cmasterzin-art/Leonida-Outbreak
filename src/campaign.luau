@@ -8,8 +8,14 @@ local modes = {
     "Last Stand",
     "Extraction",
     "Sandbox",
-    "Patient Zero", "Nomad", "Blackout", "Alone",
-    "Blood Moon", "No Hope", "One Bite", "The Long Road",
+    "Patient Zero",
+    "Nomad",
+    "Blackout",
+    "Alone",
+    "Blood Moon",
+    "No Hope",
+    "One Bite",
+    "The Long Road",
 }
 local stages = { "Surto", "Colapso", "Escassez", "Comunidades", "Disputa", "Fome", "Ruinas" }
 local groups = {
@@ -74,27 +80,52 @@ local function initCampaign()
     local v = D.campaign
     for i, name in groups do
         if not v.towns[i] then
-            v.towns[i] = { name = name, rep = ({ 10, -60, 40, -25, -15, 35, 0 })[i], stock = 20
-                + i * 3, pop = 8
-                + i, owner = i }
+            v.towns[i] = {
+                name = name,
+                rep = ({ 10, -60, 40, -25, -15, 35, 0 })[i],
+                stock = 20 + i * 3,
+                pop = 8 + i,
+                owner = i,
+            }
         end
     end
     v.profile = v.profile or 2
-    assert(modes[v.mode] and v.profile >= 1 and v.profile <= 4 and v.profile % 1 == 0,"Modo ou perfil invalido")
-    for _, field in {"garage","depots","fallen","book","wounds","towns"} do
-        assert(type(v[field])=="table","Campo de campanha invalido: " .. field)
+    assert(
+        modes[v.mode] and v.profile >= 1 and v.profile <= 4 and v.profile % 1 == 0,
+        "Modo ou perfil invalido"
+    )
+    for _, field in { "garage", "depots", "fallen", "book", "wounds", "towns" } do
+        assert(type(v[field]) == "table", "Campo de campanha invalido: " .. field)
     end
-    for _,town in v.towns do
-        assert(v.towns[town.owner] and type(town.stock)=="number" and type(town.pop)=="number","Setor invalido")
+    for _, town in v.towns do
+        assert(
+            v.towns[town.owner] and type(town.stock) == "number" and type(town.pop) == "number",
+            "Setor invalido"
+        )
     end
     if v.chapter then
-        assert(v.chapter>=1 and v.chapter<=5 and type(v.decisions)=="string"
-            and #v.decisions==v.chapter and not v.decisions:find("[^12]"),"Arquivo invalido")
+        assert(
+            v.chapter >= 1
+                and v.chapter <= 5
+                and type(v.decisions) == "string"
+                and #v.decisions == v.chapter
+                and not v.decisions:find("[^12]"),
+            "Arquivo invalido"
+        )
     end
     if v.signal then
-        local a=v.signal
-        assert(a.kind>=1 and a.kind<=12 and a.step>=1 and a.step<=3 and v.towns[a.zone]
-            and a.q.x and a.start.x and type(a.deadline)=="number","Sinal invalido")
+        local a = v.signal
+        assert(
+            a.kind >= 1
+                and a.kind <= 12
+                and a.step >= 1
+                and a.step <= 3
+                and v.towns[a.zone]
+                and a.q.x
+                and a.start.x
+                and type(a.deadline) == "number",
+            "Sinal invalido"
+        )
     end
     R.selected, R.diplomat, R.tab, R.cursor = 1, 1, 1, 1
     R.buildAngle, R.lift, R.snap = 0, 0, false
@@ -136,8 +167,12 @@ local function advance()
         1.8
     )
     v.factor = if m == 3 then 1.85 elseif m == 8 then v.needs else 1
-    if m == 14 then v.scarcity,v.factor = 0.15,2 end
-    if m == 10 and R.car and R.car.mobile then v.factor = 0.65 end
+    if m == 14 then
+        v.scarcity, v.factor = 0.15, 2
+    end
+    if m == 10 and R.car and R.car.mobile then
+        v.factor = 0.65
+    end
     C.SIEGE = m ~= 10 and (m ~= 8 or v.defense)
     C.HORDES = m ~= 6
     C.SIGHT_NIGHT = if v.season == 7 then 12 else 30
@@ -148,8 +183,15 @@ local function advance()
     C.SIEGE_CHANCE_MIN = 0.04 + level * 0.02
     C.HORDE_EVERY_MIN = math.max(4, 24 - level * 3)
     C.HORDE_EVERY_MAX = C.HORDE_EVERY_MIN + 12
-    R.roads = if m == 9 and d<=3 then 0.8 elseif m == 1 and level <= 2 then (if level == 1 then 0.55 else 0.18) else 0
-    R.multiplier = if m == 9 then math.min(1,d/8) elseif m == 1 then math.min(1, 0.25 * level) elseif m == 8 then v.aggression else 1
+    R.roads = if m == 9 and d <= 3
+        then 0.8
+        elseif m == 1 and level <= 2 then (if level == 1 then 0.55 else 0.18)
+        else 0
+    R.multiplier = if m == 9
+        then math.min(1, d / 8)
+        elseif m == 1 then math.min(1, 0.25 * level)
+        elseif m == 8 then v.aggression
+        else 1
 end
 advance()
 function O.begin(me)
@@ -171,7 +213,11 @@ function O.roads()
     return R.roads or 0
 end
 function O.limit()
-    return math.clamp(math.floor(C.MAX_ZOMBIES * (R.multiplier or 1) * (D.campaign.pressure or 1)), 1, ({6,12,20,30})[D.campaign.profile])
+    return math.clamp(
+        math.floor(C.MAX_ZOMBIES * (R.multiplier or 1) * (D.campaign.pressure or 1)),
+        1,
+        ({ 6, 12, 20, 30 })[D.campaign.profile]
+    )
 end
 function O.needs()
     return D.campaign.factor

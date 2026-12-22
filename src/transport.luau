@@ -33,11 +33,13 @@ end
 O.vehicle = vehicle
 function O.protectedCar(h)
     local c = links()[h]
-    return c and c.id and same(h,c)
+    return c and c.id and same(h, c)
 end
 function O.savedFuel(h)
     local c = links()[h]
-    if c and c.id and c.model == model_of(h) then return c.fuel end
+    if c and c.id and c.model == model_of(h) then
+        return c.fuel
+    end
 end
 function O.motor(h, frac)
     local car = vehicle(h)
@@ -45,7 +47,9 @@ function O.motor(h, frac)
         return frac
     end
     R.car = car
-    if not car.id and not R.registryFull then R.registryFull = not pin(car) end
+    if not car.id and not R.registryFull then
+        R.registryFull = not pin(car)
+    end
     local _, run = call("VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "h->b", h)
     local _, speed = call("ENTITY::GET_ENTITY_SPEED", "h->f32", h)
     local _, alarm = call("VEHICLE::IS_VEHICLE_ALARM_ACTIVATED", "h->b", h)
@@ -72,11 +76,16 @@ function O.motor(h, frac)
             car.tires = 0
         end
     end
-    local elapsed = math.clamp(S.clock - (car.heatAt or S.clock),0,5)
+    local elapsed = math.clamp(S.clock - (car.heatAt or S.clock), 0, 5)
     car.heatAt = S.clock
-    car.heat = clamp((car.heat or 0) + elapsed * (if distance>35 then
-        (if car.radiator then 0.18 else 0.65) else -1.5),0,100)
-    local hot = if car.heat>85 then elapsed * 0.4 else 0
+    car.heat = clamp(
+        (car.heat or 0)
+            + elapsed
+                * (if distance > 35 then (if car.radiator then 0.18 else 0.65) else -1.5),
+        0,
+        100
+    )
+    local hot = if car.heat > 85 then elapsed * 0.4 else 0
     car.engine = math.max(0, car.engine - distance / 1700 - hot)
     car.leak = if car.body < 40 then 0.002 else 0
     if car.leak > 0 or distance > 1 then
@@ -107,7 +116,9 @@ local function garage(me, cmd)
         return
     end
     local v = D.campaign
-    if not pin(c) then return end
+    if not pin(c) then
+        return
+    end
     R.car = c
     if cmd == 1 then
         if vehicle_of(me) or driver_of(h) or is_my_car(h) or c.stripped then
@@ -120,7 +131,10 @@ local function garage(me, cmd)
         O.noise(100)
         record("Desmonte: 3 pecas")
     elseif cmd == 2 then
-        if c.stripped then toast("Veiculo desmontado") return end
+        if c.stripped then
+            toast("Veiculo desmontado")
+            return
+        end
         if v.parts < 1 then
             toast("Precisa de uma peca")
             return
@@ -201,7 +215,7 @@ local function observeCars(me)
     end
     R.nextCar = D.time + 5
     for handle, c in links() do
-        if (not c.id and D.time - c.seen > 60) or not same(handle,c) then
+        if (not c.id and D.time - c.seen > 60) or not same(handle, c) then
             R.links[handle] = nil
             R.registryFull = nil
         end

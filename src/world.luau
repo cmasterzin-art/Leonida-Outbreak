@@ -6,8 +6,11 @@ local function bands(p, dt)
             local a = i * 1.256637
             table.insert(
                 D.bands,
-                { x = p.x + math.cos(a) * (155 + i * 47), y = p.y + math.sin(a) * (155 + i * 47), dir = a
-                    + 1.8 }
+                {
+                    x = p.x + math.cos(a) * (155 + i * 47),
+                    y = p.y + math.sin(a) * (155 + i * 47),
+                    dir = a + 1.8,
+                }
             )
         end
     end
@@ -35,9 +38,9 @@ local function bands(p, dt)
             D.migrated += 1
             b.x, b.y = p.x + 480 * math.cos(i), p.y + 480 * math.sin(i)
         else
-            local town = D.campaign.towns[(i+D.day)%#D.campaign.towns+1]
-            if D.campaign.adaptive and town.x and d>180 and (town.risk or 0)>50 then
-                b.dir = math.atan2(town.y-b.y,town.x-b.x)
+            local town = D.campaign.towns[(i + D.day) % #D.campaign.towns + 1]
+            if D.campaign.adaptive and town.x and d > 180 and (town.risk or 0) > 50 then
+                b.dir = math.atan2(town.y - b.y, town.x - b.x)
             end
             if d < math.max(90, D.noise * 5) then
                 b.dir = math.atan2(dy, dx)
@@ -82,7 +85,8 @@ local function reinforce(p)
 end
 local function world(me, p, dt)
     reinforce(p)
-    local _, explosion = call("FIRE::IS_EXPLOSION_IN_SPHERE", "i32,v3,f32->b", -1, p.x, p.y, p.z, 350)
+    local _, explosion =
+        call("FIRE::IS_EXPLOSION_IN_SPHERE", "i32,v3,f32->b", -1, p.x, p.y, p.z, 350)
     if explosion == true and S.clock > (R.blast or 0) then
         R.blast = S.clock + 3
         X.make_noise(p.x, p.y, p.z, 350, me)
@@ -142,7 +146,9 @@ function O.sample(dt)
 end
 function O.canMove()
     for _, b in D.builds do
-        if S.safe and near(b,S.safe)>=65 then continue end
+        if S.safe and near(b, S.safe) >= 65 then
+            continue
+        end
         toast("Desmonte as estruturas antes de mudar a base")
         return false
     end

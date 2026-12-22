@@ -5,14 +5,20 @@ local function links()
 end
 local function owned(id)
     for h, c in links() do
-        if c.id == id then return h end
+        if c.id == id then
+            return h
+        end
     end
 end
 local function pin(c)
-    if c.id then return true end
+    if c.id then
+        return true
+    end
     local v = D.campaign
     local n = 0
-    for _ in v.garage do n += 1 end
+    for _ in v.garage do
+        n += 1
+    end
     if n >= 48 then
         toast("Garagem cheia. Libere um registro vazio")
         return false
@@ -27,18 +33,25 @@ end
 local function registryRows(row)
     local v = D.campaign
     local ids = {}
-    for id in v.garage do table.insert(ids, id) end
+    for id in v.garage do
+        table.insert(ids, id)
+    end
     table.sort(ids)
     local id = ids[R.carIndex or 1] or ids[1]
     local saved = v.garage[id]
     row("Proximo: " .. (R.car and R.car.id or "sem registro") .. " | Registrar", function(me)
         local h = X.nearest_car(me, 5)
         local c = h and O.vehicle(h)
-        if c and pin(c) then R.car = c toast(c.id) end
+        if c and pin(c) then
+            R.car = c
+            toast(c.id)
+        end
     end)
-    if not saved then return end
+    if not saved then
+        return
+    end
     row("Registro " .. id .. " / carga " .. #saved.hold.items, function()
-        R.carIndex = table.find(ids,id) % #ids + 1
+        R.carIndex = table.find(ids, id) % #ids + 1
     end)
     row("Vincular ao veiculo proximo do mesmo modelo", function(me)
         local h = X.nearest_car(me, 5)
@@ -51,22 +64,35 @@ local function registryRows(row)
         saved.pos, saved.seen = c.pos, D.time
         links()[h], R.car = saved, saved
         if saved.fuel and X.set_fuel(h, saved.fuel) then
-            if S.fuel[h] then S.fuel[h].last = saved.fuel end
-            if is_my_car(h) then S.mycar_fuel = saved.fuel end
+            if S.fuel[h] then
+                S.fuel[h].last = saved.fuel
+            end
+            if is_my_car(h) then
+                S.mycar_fuel = saved.fuel
+            end
         end
         record("Veiculo recuperado " .. id)
     end)
-    row("Entrega experimental a 7 m / garagem",function(me,p)
-        O.requestDelivery(me,p,id,saved)
+    row("Entrega experimental a 7 m / garagem", function(me, p)
+        O.requestDelivery(me, p, id, saved)
     end)
     row("Favorito: " .. (saved.favorite and "sim" or "nao"), function()
         saved.favorite = not saved.favorite
     end)
     row("Marcar ultima posicao", function()
-        if saved.pos then mark(saved.pos, id) end
+        if saved.pos then
+            mark(saved.pos, id)
+        end
     end)
     row("Liberar registro vazio sem melhorias", function()
-        if R.delivery or saved.radiator or #saved.hold.items > 0 or saved.mobile or saved.favorite or (saved.armor or 0)>0 then
+        if
+            R.delivery
+            or saved.radiator
+            or #saved.hold.items > 0
+            or saved.mobile
+            or saved.favorite
+            or (saved.armor or 0) > 0
+        then
             toast("Registro protegido")
             return
         end

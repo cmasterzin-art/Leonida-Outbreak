@@ -20,8 +20,16 @@ local plans = {
     { "comando", "0x4B2CDD1DAED389E9", 5, 8 }, -- vise-validate: model-hash
     { "geladeira", "0x1867364B73ECF974", 4, 7 }, -- vise-validate: model-hash
 }
-for _,spec in {{"eletrica",3,6,10},{"estufa",14,5,5},{"purificador",12,5,5},{"quarentena",13,6,8},{"garagem",15,6,8}} do
-    table.insert(plans,{spec[1],plans[spec[2]][2],spec[3],spec[4]})
+for _, spec in
+    {
+        { "eletrica", 3, 6, 10 },
+        { "estufa", 14, 5, 5 },
+        { "purificador", 12, 5, 5 },
+        { "quarentena", 13, 6, 8 },
+        { "garagem", 15, 6, 8 },
+    }
+do
+    table.insert(plans, { spec[1], plans[spec[2]][2], spec[3], spec[4] })
 end
 local function closeTo(p, kind, r)
     if not p then
@@ -105,7 +113,8 @@ local function stream(b, p)
     elseif not e.failed then
         local _, ready = call("STREAMING::HAS_MODEL_LOADED", "u64->b", b.model)
         if ready and not find(b) then
-            local ok, n = call("VISE::_CREATE_OBJECT", "u64,v3,b->i32", b.model, b.x, b.y, b.z, false)
+            local ok, n =
+                call("VISE::_CREATE_OBJECT", "u64,v3,b->i32", b.model, b.x, b.y, b.z, false)
             e.queued = ok and n == 1
             e.failed = not e.queued
         elseif S.clock - e.start > 8 then
@@ -143,19 +152,19 @@ local function construct(me, p, preview)
     end
     if R.align then
         local nearest = 2.3
-        local targetX,targetY = x,y
+        local targetX, targetY = x, y
         for _, other in D.builds do
             local rad = math.rad(other.angle or 0)
-            for _,sign in {-1,1} do
-                local sx = other.x + math.cos(rad)*2.5*sign
-                local sy = other.y + math.sin(rad)*2.5*sign
-                local distance = dist3(sx,sy,other.z,x,y,z-0.85)
-                if distance<nearest then
-                    nearest,targetX,targetY,angle = distance,sx,sy,other.angle or 0
+            for _, sign in { -1, 1 } do
+                local sx = other.x + math.cos(rad) * 2.5 * sign
+                local sy = other.y + math.sin(rad) * 2.5 * sign
+                local distance = dist3(sx, sy, other.z, x, y, z - 0.85)
+                if distance < nearest then
+                    nearest, targetX, targetY, angle = distance, sx, sy, other.angle or 0
                 end
             end
         end
-        x,y = targetX,targetY
+        x, y = targetX, targetY
     end
     z += R.lift
     local b = {
@@ -233,7 +242,11 @@ local function interact(p, remove)
         toast(if b.open then "Passagem livre" else "Passagem fechada")
     elseif b.kind == "purificador" then
         local v = D.campaign
-        if (v.clean or 0)>0 and give("acqua") then v.clean -= 1 else toast("Sem agua filtrada ou espaco") end
+        if (v.clean or 0) > 0 and give("acqua") then
+            v.clean -= 1
+        else
+            toast("Sem agua filtrada ou espaco")
+        end
     elseif b.kind == "gerador" then
         if take("tanica", 1) then
             D.power += 300
@@ -283,8 +296,14 @@ local function defense(p, dt)
             local q = point(h)
             if q then
                 for _, b in D.builds do
-                    if (b.kind == "armadilha" or (b.kind=="eletrica" and D.power>=10)) and b.hp > 0 and near(q, b) < 3 then
-                        if b.kind=="eletrica" then D.power -= 10 end
+                    if
+                        (b.kind == "armadilha" or (b.kind == "eletrica" and D.power >= 10))
+                        and b.hp > 0
+                        and near(q, b) < 3
+                    then
+                        if b.kind == "eletrica" then
+                            D.power -= 10
+                        end
                         set_health(h, 0)
                         b.hp -= 1
                         break
@@ -294,13 +313,17 @@ local function defense(p, dt)
         end
     end
     for _, t in D.campaign.towns do
-        if t.ally and (t.pact or 0)>D.day then force -= 1 end
+        if t.ally and (t.pact or 0) > D.day then
+            force -= 1
+        end
     end
     force = math.max(0, force - jobs("soldado") - count("vigia"))
     for i = #D.builds, 1, -1 do
         local b = D.builds[i]
         if
-            S.safe and near(S.safe,b)<65 and not b.open
+            S.safe
+            and near(S.safe, b) < 65
+            and not b.open
             and table.find({ "barricada", "cerca", "muro", "portao" }, b.kind)
             and force > 0
         then

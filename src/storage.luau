@@ -29,13 +29,16 @@ local function restorePages()
         return
     end
     assert(v.bank == 1 or v.bank == 2, "Banco invalido")
-    for _, name in {"garage", "depots", "fallen"} do
+    for _, name in { "garage", "depots", "fallen" } do
         local n = v.pages[name]
         assert(type(n) == "number" and n >= 0 and n <= 512 and n % 1 == 0, "Indice invalido")
         local data = {}
         for i = 1, n do
             local page = vise.storage.get("lo_" .. v.bank .. "_" .. name .. "_" .. i)
-            assert(type(page) == "table" and next(page) ~= nil, "Pagina de campanha ausente: " .. name)
+            assert(
+                type(page) == "table" and next(page) ~= nil,
+                "Pagina de campanha ausente: " .. name
+            )
             for k, entry in page do
                 local box = entry.hold or entry
                 box.items = unpackItems(box.items)
@@ -46,7 +49,9 @@ local function restorePages()
         end
         if v.entries then
             local total = 0
-            for _ in data do total += 1 end
+            for _ in data do
+                total += 1
+            end
             assert(total == v.entries[name], "Pagina incompleta: " .. name)
         end
         v[name] = data
@@ -63,7 +68,7 @@ local function persist()
     local writes = 0
     for name, limit in { garage = 24, depots = 180, fallen = 6 } do
         local page, n = {}, 0
-        v.pages[name], v.entries[name] = 0,0
+        v.pages[name], v.entries[name] = 0, 0
         local function flush()
             if n == 0 then
                 return
@@ -104,7 +109,9 @@ local function persist()
     end
 end
 function O.save()
-    if S.held then return false end
+    if S.held then
+        return false
+    end
     local ok, err = pcall(persist)
     R.saveError = not ok
     if not ok then

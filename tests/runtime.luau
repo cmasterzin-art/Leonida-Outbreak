@@ -39,8 +39,10 @@ local function run()
     assert(twin ~= c and twin.armor == 0 and twin.fuel ~= c.fuel and twin.hold ~= c.hold)
     local write, bank = vise.storage.set, db.outbreak1.campaign.bank
     vise.storage.set = function(k, value)
-        if k == "outbreak1" then return false end
-        return write(k,value)
+        if k == "outbreak1" then
+            return false
+        end
+        return write(k, value)
     end
     assert(not X.out.save() and R.saveError and db.outbreak1.campaign.bank == bank)
     vise.storage.set = write
