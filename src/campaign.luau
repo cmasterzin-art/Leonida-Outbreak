@@ -117,7 +117,7 @@ local function initCampaign()
         local a = v.signal
         assert(
             a.kind >= 1
-                and a.kind <= 12
+                and calls[a.kind]
                 and a.step >= 1
                 and a.step <= 3
                 and v.towns[a.zone]

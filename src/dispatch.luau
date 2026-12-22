@@ -1,37 +1,3 @@
--- A single optional route. All persistent points are plain coordinates.
-local scenes = {
-    { "Barreira policial", 1, 3 },
-    { "Triagem", 13, 7 },
-    { "Abrigo vazio", 6, 5 },
-    { "Estoque militar", 4, 7 },
-    { "Oficina saqueada", 15, 8 },
-    { "Acampamento", 6, 12 },
-    { "Posto de vigia", 11, 3 },
-    { "Armazem", 7, 8 },
-    { "Radio de campo", 17, 9 },
-    { "Horta abandonada", 14, 3 },
-    { "Gerador avariado", 9, 8 },
-    { "Enfermaria", 13, 5 },
-    { "Portao de quarentena", 4, 1 },
-    { "Poco contaminado", 12, 1 },
-    { "Ultima defesa", 2, 10 },
-}
--- Name, radio channel, scene, objective, amount. Short routes end at the
--- transmitter. Delivery routes take the player back to the departure point.
-local calls = {
-    { "Ultima transmissao", 1, 9, "defender", 18 },
-    { "Hospital silencioso", 1, 12, "retornar", 0 },
-    { "Comboio perdido", 2, 4, "emboscada", 0 },
-    { "Sinal militar", 2, 1, "defender", 30 },
-    { "O traidor", 3, 8, "retornar", 0 },
-    { "Sem combustivel", 4, 5, "pecas", 2 },
-    { "Luzes na floresta", 4, 6, "defender", 12 },
-    { "A ultima dose", 1, 2, "kit", 1 },
-    { "Divida de sangue", 5, 13, "provisoes", 3 },
-    { "Frequencia 107.3", 5, 11, "retornar", 0 },
-    { "Cerco iminente", 2, 15, "sucata", 4 },
-    { "O desaparecido", 3, 3, "resgate", 0 },
-}
 local channels = { "Emergencia", "Militar", "Comunidade", "Comercio", "Desconhecida" }
 local function clearScene()
     for _, b in R.scene or {} do

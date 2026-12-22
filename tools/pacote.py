@@ -23,7 +23,7 @@ def package(destination):
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, raw in files.items():
             archive.writestr("scripts/" + name, raw)
-        for name in ("build.py", "integrate.py", "VERSION", "TESTES.md", "PROGRESS.md",
+        for name in ("build.py", "integrate.py", "catalog.py", "VERSION", "TESTES.md", "PROGRESS.md",
                      "docs/GUIA.md", "tools/campanhas.py"):
             archive.write(ROOT / name, name)
         archive.writestr("instalar.py", f"""from build import ROOT, check, install

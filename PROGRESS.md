@@ -12,7 +12,7 @@
 | 1.3 | Cinco projetos novos, encaixe por vizinho, amostra com modelo, três postos, energia e cuidados | Peças reutilizam modelos. Sem ajuste individual das malhas, redes elétricas por posto ou recálculo de navegação |
 | 1.4 | Vínculo manual, entrega em garagem, radiador, manutenção, cozinha e acampamento | Falta validar fila e identidade física. Comboios, blindagem visual e bases marítimas dedicadas seguem pendentes |
 | 1.5 | Cinco capítulos escritos, duas decisões por capítulo e quatro epílogos possíveis em jogo livre | Narrativa textual. Personagens com atuação física, gravações de voz e interiores próprios não estão incluídos |
-| 2.0 | Diretor opcional, sete setores, comércio e migração diários, memorial, semente regional, Atlas, oito modos adicionais | O Atlas resume o mundo. Faltam editor de conteúdo, enciclopédia completa e balanceamento de campanha. Validação final bloqueada pelo ambiente |
+| 2.0 | Diretor opcional, sete setores, comércio e migração diários, memorial, semente regional, Atlas, oito modos adicionais | O Atlas resume o mundo. O catálogo JSON permite acrescentar rotas e cenários. Faltam enciclopédia completa e balanceamento de campanha. Validação final bloqueada pelo ambiente |
 
 ## Resultados reproduzíveis
 

@@ -61,3 +61,23 @@ class TestPackage(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"SHA-256", result.stderr)
             self.assertEqual((OUT / script).read_bytes(), (target / "scripts" / script).read_bytes())
+
+
+class TestCatalog(unittest.TestCase):
+    def test_extensions(self):
+        import json
+        from build import ROOT
+        from catalog import catalog
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "scenes.json").write_bytes((ROOT / "content/scenes.json").read_bytes())
+            base = json.loads((ROOT / "content/calls.json").read_text())
+            for label, scene, count in [("Novo", 15, 5), ("Duplicado", 0, 15),
+                                         ("Teste", 1, True), ('Unsafe"', 2, 10)]:
+                rows = base + [[label, 1, scene, "defender", count]]
+                (folder / "calls.json").write_text(json.dumps(rows))
+                if label == "Novo":
+                    self.assertIn('"Novo"', catalog(folder))
+                else:
+                    with self.assertRaises(ValueError):
+                        catalog(folder)

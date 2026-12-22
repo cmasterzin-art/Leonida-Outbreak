@@ -1,6 +1,7 @@
 """Materialize an Outbreak installation locally. Do not publish generated files."""
 from pathlib import Path
 from integrate import integrate
+from catalog import catalog
 import argparse, hashlib, io, json, re, shutil, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -56,7 +57,7 @@ def compose(source):
     after(2834,'    if X.out then X.out.cleanup() end\n    S.outDamage=false\n    S.last_hp=nil')
     after(3371,'        X.out.treat(id)')
     replace(4369,'return S.resting','return X.out.bench() or S.resting')
-    after(5777,'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
+    after(5777,catalog(ROOT/'content')+'\n'+'\n'.join((ROOT/'src'/f'{name}.luau').read_text(encoding='utf8') for name in
                           ['survival','world','construction','community','storage','campaign','society','infection','settlement','events','registry','recovery','transport','road','dispatch','outposts','story','director','console','menu']))
     for n in [5792,5793,5797,5798]:
         s[n-1]=''

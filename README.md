@@ -87,3 +87,5 @@ python ../VISE/scripts/vise-manage.py doctor --target "$HOME\Downloads\vodka-win
 Os testes exercitam o script combinado com entidades simuladas e armazenamento em memória. O diagnóstico pode sinalizar vise.ini modificado porque o montador aumenta dois limites. O arquivo original fica em `outbreak-backup/vise.ini`.
 
 Após os testes, gere o pacote privado com `python tools/pacote.py`. Mantenha o ZIP e os arquivos gerados fora do GitHub. O guia incluído explica os comandos de backup e a instalação local.
+
+Para criar novas chamadas e cenários sem editar Luau, consulte [Extensões de rádio](content/README.md).
