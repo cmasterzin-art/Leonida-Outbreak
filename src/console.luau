@@ -75,10 +75,7 @@ local function rows()
         row("Ondas    " .. v.wave .. "    /    Sinais    " .. v.evac .. "/3")
         row("Resumo: " .. D.rations .. " provisoes / moral " .. math.floor(D.morale) .. " / " .. #D.members .. " pessoas")
         row("Salvar agora", function()
-            save_state()
-            if not R.saveError then
-                toast("Progresso enviado ao VISE")
-            end
+            R.manualSave = true
         end)
     elseif R.tab == 2 then
         for _, part in body do
@@ -329,6 +326,7 @@ local function rows()
         row("Perfil    " .. profiles[v.profile] .. " / teto " .. O.limit(), function()
             v.profile = nextOf(v.profile,profiles)
         end)
+        if R.tickUs then row("Host VISE / ultimo tick " .. R.tickUs .. " us / chaves " .. R.keyCount) end
         row("Paginas gravadas " .. (R.writes or 0) .. " / falha " .. yes(R.saveError))
         if R.dev then
             row("Restaurar necessidades", function()
@@ -374,7 +372,9 @@ local function rows()
     end
     return list
 end
+O.requestDelivery = requestDelivery
 function O.stop()
+    finishDelivery()
     clearScene()
     unmark()
     R.abandoned, R.proposed, R.hunted, R.nextSpawn, R.revenant = nil,nil,nil,nil,nil
@@ -400,13 +400,22 @@ function O.campaign(me, p, dt)
     utilities()
     scenario(me, p, dt)
     signalTick(p,dt)
+    deliveryTick(me,p)
     observeCars(me)
     remnants(p)
 end
 local function input(me)
-    local key = vise.input.just_pressed
+    local pad = {UP="DPAD_UP",DOWN="DPAD_DOWN",LEFT="DPAD_LEFT",RIGHT="DPAD_RIGHT",RETURN="A",BACKSPACE="B"}
+    local function key(name)
+        return if pad[name] then btn(pad[name],name) else vise.input.just_pressed(name)
+    end
     if S.talk or S.was_dead then
         R.visible = false
+        return
+    end
+    if vise.input.pad_is_down("LB") and vise.input.pad_just_pressed("DPAD_UP") then
+        R.visible = not R.visible
+        S.show_hud = true
         return
     end
     if vise.input.is_down("ALT") and (key("R") or key("V") or key("M")) then
@@ -442,6 +451,8 @@ local function input(me)
         if p then
             list[R.cursor].run(me, p)
             save_state()
+            if R.manualSave and not R.saveError and not S.held then toast("Progresso enviado ao VISE") end
+            R.manualSave = nil
         end
     end
     if R.preview and R.tab == 4 and S.clock > (R.previewAt or 0) then

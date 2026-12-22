@@ -31,6 +31,10 @@ local function vehicle(h)
     return c
 end
 O.vehicle = vehicle
+function O.protectedCar(h)
+    local c = links()[h]
+    return c and c.id and same(h,c)
+end
 function O.savedFuel(h)
     local c = links()[h]
     if c and c.id and c.model == model_of(h) then return c.fuel end
@@ -197,7 +201,7 @@ local function observeCars(me)
     end
     R.nextCar = D.time + 5
     for handle, c in links() do
-        if (not c.id and D.time - c.seen > 60) or model_of(handle) ~= c.model then
+        if (not c.id and D.time - c.seen > 60) or not same(handle,c) then
             R.links[handle] = nil
             R.registryFull = nil
         end

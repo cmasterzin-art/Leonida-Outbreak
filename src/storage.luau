@@ -49,9 +49,6 @@ local function restorePages()
 end
 restorePages()
 local function persist()
-    if S.held then
-        return
-    end -- defer while an inventory item is in transit
     O.stash()
     local snapshot = table.clone(D)
     local v = table.clone(D.campaign)

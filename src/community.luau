@@ -43,8 +43,11 @@ end
 function O.reset()
     O.cleanup()
     O.stop()
+    -- An interrupted reset must leave the active bank readable.
+    local bank = D.campaign.bank
     D = fresh()
     O.restart()
+    D.campaign.bank = bank
 end
 local function recruit(p)
     if D.campaign.mode==12 then toast("Alone: recrutamento indisponivel") return end

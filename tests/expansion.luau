@@ -145,4 +145,33 @@
     end
     assert(O.save())
     print("OK | 120 daily transitions, 6 residents, 20 structures, 48 cars; root nodes",size(db.outbreak1,0))
+    local oldNearby,oldGround = nearby_vehicles,ground_z
+    local spawned,requests = {},0
+    nearby_vehicles = function() return spawned end
+    ground_z = function() return p.z end
+    vise.native.call = function(name,sig,h,...)
+        if name=="ENTITY::GET_ENTITY_FORWARD_VECTOR" then return 1,0,0 end
+        if name=="ENTITY::GET_ENTITY_COORDS" and h=="delivery" then return 8,2,3.5 end
+        if name=="STREAMING::HAS_MODEL_LOADED" then return true end
+        if name=="VISE::_CREATE_VEHICLE" then
+            requests += 1
+            if requests==1 then return 0 end
+            return 1
+        end
+        return originalCall(name,sig,h,...)
+    end
+    D.builds = {{kind="garagem",x=1,y=2,z=3,hp=8}}
+    R.links = {}
+    car.favorite = true
+    O.requestDelivery("player",p,car.id,car)
+    assert(R.delivery)
+    for i=1,4 do O.deliveryTick("player",p) end
+    assert(requests==2)
+    spawned={"delivery"}
+    O.deliveryTick("player",p)
+    assert(not R.delivery and R.links.delivery == car)
+    O.requestDelivery("player",p,car.id,car)
+    assert(not R.delivery)
+    nearby_vehicles,ground_z,vise.native.call = oldNearby,oldGround,originalCall
+    print("OK | garage queue busy, single accepted request, rebind, duplicate refused")
 end)()

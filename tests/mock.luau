@@ -79,6 +79,12 @@ local vise = {
         end,
     },
     storage = {
+        keys = function()
+            local keys = {}
+            for key in db do table.insert(keys,key) end
+            return keys
+        end,
+        remove = function(key) db[key]=nil return true end,
         get = function(k)
             return copy(db[k])
         end,
@@ -98,6 +104,9 @@ local vise = {
         call = function(k, sig, ...)
             if k == "PLAYER::PLAYER_PED_ID" then
                 return "player"
+            end
+            if k == "ENTITY::DOES_ENTITY_EXIST" then
+                return true
             end
             if k == "ENTITY::GET_ENTITY_COORDS" then
                 return 1, 2, 3

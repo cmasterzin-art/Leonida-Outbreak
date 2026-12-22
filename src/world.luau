@@ -115,6 +115,12 @@ function O.sample(dt)
     R.total += dt
     R.peak = math.max(R.peak, dt)
     if R.total >= 30 then
+        if vise.stats then
+            local ok, stats = pcall(vise.stats)
+            if ok and stats then
+                R.tickUs, R.keyCount = stats.last_tick_us, stats.storage_keys or 0
+            end
+        end
         log(
             string.format(
                 "amostra | ativo=%s ticks/s=%.1f pico_ms=%.1f infectados=%d moradores=%d estruturas=%d",

@@ -46,12 +46,16 @@ local function registryRows(row)
             return
         end
         saved.model, saved.id, saved.prev = c.model, id, nil
+        saved.pos, saved.seen = c.pos, D.time
         links()[h], R.car = saved, saved
         if saved.fuel and X.set_fuel(h, saved.fuel) then
             if S.fuel[h] then S.fuel[h].last = saved.fuel end
             if is_my_car(h) then S.mycar_fuel = saved.fuel end
         end
         record("Veiculo recuperado " .. id)
+    end)
+    row("Entrega experimental a 7 m / garagem",function(me,p)
+        O.requestDelivery(me,p,id,saved)
     end)
     row("Favorito: " .. (saved.favorite and "sim" or "nao"), function()
         saved.favorite = not saved.favorite
@@ -60,7 +64,7 @@ local function registryRows(row)
         if saved.pos then mark(saved.pos, id) end
     end)
     row("Liberar registro vazio sem melhorias", function()
-        if saved.radiator or #saved.hold.items > 0 or saved.mobile or saved.favorite or (saved.armor or 0)>0 then
+        if R.delivery or saved.radiator or #saved.hold.items > 0 or saved.mobile or saved.favorite or (saved.armor or 0)>0 then
             toast("Registro protegido")
             return
         end

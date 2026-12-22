@@ -44,6 +44,7 @@ def integrate(s,after,replace):
     replace(5755,"k * dt","k * dt * X.out.needs()")
     replace(5756,"k * dt","k * dt * X.out.needs()")
     after(1931,'        if X.out.beforeScan(ped) then continue end')
+    after(2006,'        if X.out.protectedCar(veh) then continue end')
     after(2000,'    if X.out.surface() then return end')
     for i in range(2295,2298): replace(i,'0.0','X.out.roads()')
     line(2805,'    X.out.begin(me)')
