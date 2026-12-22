@@ -62,6 +62,7 @@ def integrate(s,after,replace):
     after(1740,'    if z and z.oldMax then call("ENTITY::SET_ENTITY_MAX_HEALTH","h,i32->",ped,z.oldMax) end')
     after(6209,'        X.out.succession(me)')
     after(6211,'        X.out.inherit()')
+    line(2971,'        local saved = X.out.savedFuel(veh)\n        if saved ~= nil then X.set_fuel(veh,saved) elseif is_my_car(veh) then')
     after(3011,'    frac=X.out.motor(veh,frac)')
     after(3059,'    X.out.fix(veh)')
     after(6141,'        if S.on and me then X.out.input(me) end')

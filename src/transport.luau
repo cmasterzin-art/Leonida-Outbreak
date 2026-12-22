@@ -31,6 +31,10 @@ local function vehicle(h)
     return c
 end
 O.vehicle = vehicle
+function O.savedFuel(h)
+    local c = links()[h]
+    if c and c.id and c.model == model_of(h) then return c.fuel end
+end
 function O.motor(h, frac)
     local car = vehicle(h)
     if not car then
@@ -64,7 +68,12 @@ function O.motor(h, frac)
             car.tires = 0
         end
     end
-    car.engine = math.max(0, car.engine - distance / 1700)
+    local elapsed = math.clamp(S.clock - (car.heatAt or S.clock),0,5)
+    car.heatAt = S.clock
+    car.heat = clamp((car.heat or 0) + elapsed * (if distance>35 then
+        (if car.radiator then 0.18 else 0.65) else -1.5),0,100)
+    local hot = if car.heat>85 then elapsed * 0.4 else 0
+    car.engine = math.max(0, car.engine - distance / 1700 - hot)
     car.leak = if car.body < 40 then 0.002 else 0
     if car.leak > 0 or distance > 1 then
         local level =
@@ -82,6 +91,7 @@ end
 function O.fix(h)
     local c = vehicle(h)
     if c then
+        c.heat = 0
         c.body, c.engine, c.tires, c.battery, c.leak, c.prev = 100, 100, 100, 100, 0, nil
     end
 end
@@ -106,6 +116,7 @@ local function garage(me, cmd)
         O.noise(100)
         record("Desmonte: 3 pecas")
     elseif cmd == 2 then
+        if c.stripped then toast("Veiculo desmontado") return end
         if v.parts < 1 then
             toast("Precisa de uma peca")
             return

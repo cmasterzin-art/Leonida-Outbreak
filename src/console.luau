@@ -231,6 +231,7 @@ local function rows()
             end)
         end
         registryRows(row)
+        roadRows(row)
     elseif R.tab == 7 then
         local f = v.fallen[#v.fallen]
         row("Setor    " .. groups[R.zone] .. "    Horda    " .. (R.nearest or 0) .. " m")

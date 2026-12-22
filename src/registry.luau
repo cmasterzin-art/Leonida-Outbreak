@@ -60,11 +60,11 @@ local function registryRows(row)
         if saved.pos then mark(saved.pos, id) end
     end)
     row("Liberar registro vazio sem melhorias", function()
-        if #saved.hold.items > 0 or saved.mobile or saved.favorite or (saved.armor or 0)>0 then
+        if saved.radiator or #saved.hold.items > 0 or saved.mobile or saved.favorite or (saved.armor or 0)>0 then
             toast("Registro protegido")
             return
         end
-        v.garage[id], saved.id = nil, nil
+        v.garage[id], saved.id, R.registryFull = nil, nil, nil
         R.carIndex = 1
     end)
 end
