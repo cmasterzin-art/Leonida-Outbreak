@@ -11,6 +11,7 @@ local tabs = {
     "Sandbox",
     "Diagnostico",
     "Radio",
+    "Arquivo do cais",
 }
 local function yes(b)
     return if b then "sim" else "nao"
@@ -311,6 +312,8 @@ local function rows()
             v.defense = not v.defense
             advance()
         end)
+    elseif R.tab == 13 then
+        storyRows(row)
     elseif R.tab == 12 then
         radioRows(row)
     else

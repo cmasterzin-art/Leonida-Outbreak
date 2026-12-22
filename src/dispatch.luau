@@ -65,6 +65,7 @@ local function closeCall(success)
         if not success then m.infection += 30 end
     end
     if success then
+        if a.chapter and a.chapter == (v.chapter or 0)+1 then v.evidence = true end
         v.solved = (v.solved or 0) + 1
         v.intel = (v.intel or 0) + 1
         t.rep = math.min(100,t.rep+8)
