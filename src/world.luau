@@ -131,7 +131,8 @@ function O.sample(dt)
     end
 end
 function O.canMove()
-    if #D.builds > 0 then
+    for _, b in D.builds do
+        if S.safe and near(b,S.safe)>=65 then continue end
         toast("Desmonte as estruturas antes de mudar a base")
         return false
     end

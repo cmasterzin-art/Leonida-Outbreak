@@ -178,6 +178,7 @@ local function rows()
                 v.water -= 1
             end
         end)
+        stationRows(row)
     elseif R.tab == 5 then
         row("Faccao    " .. t.name, function()
             R.diplomat = nextOf(R.diplomat, groups)
@@ -388,6 +389,7 @@ function O.campaign(me, p, dt)
     medicine(me, p, dt)
     social(me, p, dt)
     patrols(me,p)
+    utilities()
     scenario(me, p, dt)
     signalTick(p,dt)
     observeCars(me)
@@ -437,7 +439,7 @@ local function input(me)
     if R.preview and R.tab == 4 and S.clock > (R.previewAt or 0) then
         R.previewAt = S.clock + 0.1
         local p = point(me)
-        if home(p) and not vehicle_of(me) and #D.builds < 20 then
+        if p and O.buildZone(p) and not vehicle_of(me) and #D.builds < 20 then
             construct(me, p, true)
         end
     end

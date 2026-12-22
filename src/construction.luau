@@ -20,6 +20,9 @@ local plans = {
     { "comando", "0x4B2CDD1DAED389E9", 5, 8 }, -- vise-validate: model-hash
     { "geladeira", "0x1867364B73ECF974", 4, 7 }, -- vise-validate: model-hash
 }
+for _,spec in {{"eletrica",3,6,10},{"estufa",14,5,5},{"purificador",12,5,5},{"quarentena",13,6,8},{"garagem",15,6,8}} do
+    table.insert(plans,{spec[1],plans[spec[2]][2],spec[3],spec[4]})
+end
 local function closeTo(p, kind, r)
     if not p then
         return false
@@ -116,8 +119,8 @@ local function stream(b, p)
     end
 end
 local function construct(me, p, preview)
-    if not home(p) or vehicle_of(me) then
-        toast("Construa a pe, ate 65 m do abrigo")
+    if not O.buildZone(p) or vehicle_of(me) then
+        toast("Construa a pe na base ou no posto")
         return
     end
     if #D.builds >= 20 then
@@ -138,6 +141,22 @@ local function construct(me, p, preview)
         x, y = math.round(x / 2.5) * 2.5, math.round(y / 2.5) * 2.5
         angle = math.round(angle / 15) * 15
     end
+    if R.align then
+        local nearest = 2.3
+        local targetX,targetY = x,y
+        for _, other in D.builds do
+            local rad = math.rad(other.angle or 0)
+            for _,sign in {-1,1} do
+                local sx = other.x + math.cos(rad)*2.5*sign
+                local sy = other.y + math.sin(rad)*2.5*sign
+                local distance = dist3(sx,sy,other.z,x,y,z-0.85)
+                if distance<nearest then
+                    nearest,targetX,targetY,angle = distance,sx,sy,other.angle or 0
+                end
+            end
+        end
+        x,y = targetX,targetY
+    end
     z += R.lift
     local b = {
         lift = R.lift,
@@ -152,7 +171,7 @@ local function construct(me, p, preview)
         hp = plan[4],
         cost = cost,
     }
-    local occupied = not not find(b)
+    local occupied = not O.buildZone(b) or not not find(b)
     for _, a in D.builds do
         if near(a, b) < 1.6 then
             occupied = true
@@ -212,6 +231,9 @@ local function interact(p, remove)
             call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", e.h, not b.open, true, false)
         end
         toast(if b.open then "Passagem livre" else "Passagem fechada")
+    elseif b.kind == "purificador" then
+        local v = D.campaign
+        if (v.clean or 0)>0 and give("acqua") then v.clean -= 1 else toast("Sem agua filtrada ou espaco") end
     elseif b.kind == "gerador" then
         if take("tanica", 1) then
             D.power += 300
@@ -261,7 +283,8 @@ local function defense(p, dt)
             local q = point(h)
             if q then
                 for _, b in D.builds do
-                    if b.kind == "armadilha" and b.hp > 0 and near(q, b) < 3 then
+                    if (b.kind == "armadilha" or (b.kind=="eletrica" and D.power>=10)) and b.hp > 0 and near(q, b) < 3 then
+                        if b.kind=="eletrica" then D.power -= 10 end
                         set_health(h, 0)
                         b.hp -= 1
                         break
@@ -277,7 +300,7 @@ local function defense(p, dt)
     for i = #D.builds, 1, -1 do
         local b = D.builds[i]
         if
-            not b.open
+            S.safe and near(S.safe,b)<65 and not b.open
             and table.find({ "barricada", "cerca", "muro", "portao" }, b.kind)
             and force > 0
         then

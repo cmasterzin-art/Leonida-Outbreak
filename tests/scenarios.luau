@@ -72,7 +72,7 @@ click("kit")
 local supply = state().materials
 click("kit")
 assert(supply == 15 and state().materials == supply)
-for i = 1, 18 do
+for i = 1, 23 do
     click("build")
     local b = state().builds[1]
     assert(b and b.hp > 0 and #b.model == 18)
@@ -107,4 +107,4 @@ for _ = 1, 320 do
     X.out.sample(0.1)
 end
 assert(X.out.gun("player", true) == 40 and X.out.gun("player", false) == 120)
-print("OK | virtual groups, starter kit, 18 plans, engineer, siege damage, telemetry")
+print("OK | virtual groups, starter kit, 23 plans, engineer, siege damage, telemetry")
